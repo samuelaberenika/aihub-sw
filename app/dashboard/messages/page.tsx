@@ -1,0 +1,217 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Check, Paperclip, Send } from "lucide-react";
+import { Avatar } from "@/components/avatar";
+import { DashboardShell } from "@/components/dashboard-shell";
+import { readProfile } from "@/lib/dashboard-prefs";
+
+/**
+ * Starting a message.
+ *
+ * Messaging on the Hub goes through the platform: a business never has to hand over
+ * an address, and a provider sees what they are being asked before they reply. This
+ * page is the compose step, reached from the main page.
+ *
+ * Sending is not wired up — there is no message store yet — and the page says so on
+ * submit rather than pretending. The recipients are the people the account has
+ * saved.
+ */
+/**
+ * The people on the Hub's own side, who the account deals with. These are the two
+ * names the client gave us. Their town is deliberately left off: we were given
+ * names, not locations, and inventing one for a real person is not ours to do.
+ */
+const PEOPLE = [
+  { name: "Matt Fleming", role: "AI Hub South West" },
+  { name: "Christina Wilkins", role: "AI Hub South West" },
+];
+
+const THREADS = [
+  {
+    from: "Matt Fleming",
+    subject: "Re: Quotes and follow-up",
+    preview: "Happy to introduce you to Dan — shall I copy you both in on Monday?",
+    when: "12 Nov",
+    unread: true,
+  },
+  {
+    from: "Christina Wilkins",
+    subject: "Workshop on the 4th",
+    preview: "Two places left if you want to send somebody along.",
+    when: "8 Nov",
+    unread: false,
+  },
+];
+
+export default function MessagesPage() {
+  const [to, setTo] = useState(PEOPLE[0].name);
+  const [subject, setSubject] = useState("");
+  const [body, setBody] = useState("");
+  const [status, setStatus] = useState<string | null>(null);
+  const [name, setName] = useState("Your account");
+
+  useEffect(() => {
+    setName(readProfile().displayName || "Your account");
+  }, []);
+
+  const field =
+    "mt-1.5 w-full rounded-lg border border-plum/25 bg-white px-3 py-2 text-sm text-ink placeholder:text-ink/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum";
+
+  return (
+    <DashboardShell activeHref="/dashboard/messages">
+      <h1 className="text-2xl font-semibold tracking-tight text-plum [text-wrap:balance]">
+        Start a message
+      </h1>
+      <p className="mt-1 max-w-2xl text-sm text-ink/70">
+        Messages go through the Hub, so nobody has to hand over an address until they choose to.
+      </p>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        {/* compose */}
+        <section
+          aria-labelledby="compose-heading"
+          className="rounded-xl border border-plum/20 bg-white p-5"
+        >
+          <h2 id="compose-heading" className="text-sm font-semibold text-ink">
+            New message
+          </h2>
+
+          <div className="mt-4">
+            <label htmlFor="to" className="text-sm font-medium text-ink">
+              To
+            </label>
+            <select id="to" value={to} onChange={(e) => setTo(e.target.value)} className={field}>
+              {PEOPLE.map((p) => (
+                <option key={p.name} value={p.name}>
+                  {p.name} — {p.role}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="mt-4">
+            <label htmlFor="subject" className="text-sm font-medium text-ink">
+              Subject
+            </label>
+            <input
+              id="subject"
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+              placeholder="What is this about?"
+              className={field}
+            />
+          </div>
+
+          <div className="mt-4">
+            <label htmlFor="body" className="text-sm font-medium text-ink">
+              Message
+            </label>
+            <textarea
+              id="body"
+              rows={8}
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              placeholder={
+                "Plain English is fine.\n\nIf you are asking for help, say what the problem is and what a good outcome would look like."
+              }
+              className={`${field} resize-y`}
+            />
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() =>
+                setStatus(
+                  "That is written and ready, but nothing has been sent: the message store is not built yet.",
+                )
+              }
+              className="flex min-h-10 items-center gap-2 rounded-lg bg-plum px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-plum/90 active:scale-[0.96] motion-reduce:transition-none"
+            >
+              <Send className="h-4 w-4" aria-hidden="true" />
+              Send message
+            </button>
+            <button
+              type="button"
+              className="flex min-h-10 items-center gap-2 rounded-lg border border-plum/30 px-4 py-2 text-sm font-medium text-plum transition-colors hover:bg-plum/10"
+            >
+              <Paperclip className="h-4 w-4" aria-hidden="true" />
+              Attach a file
+            </button>
+            <span
+              role="status"
+              aria-live="polite"
+              className="flex items-center gap-1.5 text-sm font-medium text-ink/70"
+            >
+              {status ? (
+                <>
+                  <Check className="h-4 w-4 text-teal" aria-hidden="true" />
+                  {status}
+                </>
+              ) : null}
+            </span>
+          </div>
+        </section>
+
+        {/* who you have saved, and what has come back */}
+        <aside className="flex flex-col gap-4">
+          <section
+            aria-labelledby="people-heading"
+            className="rounded-xl border border-plum/20 bg-white p-5"
+          >
+            <h2 id="people-heading" className="text-sm font-semibold text-ink">
+              People you can message
+            </h2>
+            <ul className="mt-3 flex flex-col gap-3">
+              {PEOPLE.map((p) => (
+                <li key={p.name} className="flex items-center gap-3">
+                  <Avatar name={p.name} size={36} />
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium text-ink">{p.name}</span>
+                    <span className="block truncate text-xs text-ink/60">{p.role}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-xs text-ink/60">
+              You are messaging as {name}. Change how that appears in{" "}
+              <Link href="/dashboard/profile" className="font-medium text-plum underline">
+                your profile
+              </Link>
+              .
+            </p>
+          </section>
+
+          <section
+            aria-labelledby="threads-heading"
+            className="rounded-xl border border-plum/20 bg-white p-5"
+          >
+            <h2 id="threads-heading" className="text-sm font-semibold text-ink">
+              Conversations
+            </h2>
+            <span className="mt-1 block text-xs font-medium text-ink/60">Sample content</span>
+            <ul className="mt-3 flex flex-col gap-3">
+              {THREADS.map((t) => (
+                <li key={t.subject} className="border-t border-plum/10 pt-3 first:border-0 first:pt-0">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="truncate text-sm font-medium text-ink">{t.from}</span>
+                    <span className="shrink-0 text-xs text-ink/60">{t.when}</span>
+                  </div>
+                  <p className="mt-0.5 truncate text-sm text-ink/75">{t.subject}</p>
+                  <p className="mt-0.5 text-xs text-ink/60">{t.preview}</p>
+                  {t.unread ? (
+                    <span className="mt-1.5 inline-block rounded-full bg-plum/10 px-2 py-0.5 text-xs font-semibold text-plum">
+                      Not read yet
+                    </span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </aside>
+      </div>
+    </DashboardShell>
+  );
+}
