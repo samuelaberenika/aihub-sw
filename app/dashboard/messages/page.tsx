@@ -1,10 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { Check, Paperclip, Send } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, FileText, Paperclip, Send, X } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { DashboardShell } from "@/components/dashboard-shell";
+import {
+  ACCEPT_ATTRIBUTE,
+  ALLOWED_SUMMARY,
+  checkAttachment,
+  formatBytes,
+  type AllowedType,
+} from "@/lib/attachments";
 import { readProfile } from "@/lib/dashboard-prefs";
 
 /**
@@ -14,10 +21,14 @@ import { readProfile } from "@/lib/dashboard-prefs";
  * an address, and a provider sees what they are being asked before they reply. This
  * page is the compose step, reached from the main page.
  *
- * Sending is not wired up — there is no message store yet — and the page says so on
- * submit rather than pretending. The recipients are the people the account has
- * saved.
+ * Attachments are real: the type is checked against an allow-list before the file is
+ * accepted, and a file that is not on the list is refused with the reason rather
+ * than silently dropped. The rules live in lib/attachments.ts.
+ *
+ * Sending is still not wired up — there is no message store yet — and the page says
+ * so on submit rather than pretending.
  */
+
 /**
  * The people on the Hub's own side, who the account deals with. These are the two
  * names the client gave us. Their town is deliberately left off: we were given
@@ -45,16 +56,55 @@ const THREADS = [
   },
 ];
 
+type Attached = { file: File; type: AllowedType };
+
 export default function MessagesPage() {
   const [to, setTo] = useState(PEOPLE[0].name);
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [status, setStatus] = useState<string | null>(null);
   const [name, setName] = useState("Your account");
+  const [attached, setAttached] = useState<Attached[]>([]);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setName(readProfile().displayName || "Your account");
   }, []);
+
+  const addFiles = (picked: FileList | null) => {
+    if (!picked || picked.length === 0) return;
+    setFileError(null);
+
+    const accepted: Attached[] = [];
+    const refused: string[] = [];
+
+    Array.from(picked).forEach((file) => {
+      const check = checkAttachment(file);
+      if (check.ok) accepted.push({ file, type: check.type });
+      else refused.push(`${file.name}: ${check.reason}`);
+    });
+
+    if (accepted.length) setAttached((current) => [...current, ...accepted]);
+    if (refused.length) setFileError(refused.join(" "));
+
+    // reset the input so choosing the same file again still fires a change
+    if (fileInput.current) fileInput.current.value = "";
+  };
+
+  const removeFile = (index: number) => {
+    setAttached((current) => current.filter((_, i) => i !== index));
+    setFileError(null);
+  };
+
+  const send = () => {
+    const count = attached.length;
+    setStatus(
+      count === 0
+        ? "That is written and ready, but nothing has been sent: the message store is not built yet."
+        : `That is written and ready, with ${count} file${count === 1 ? "" : "s"} attached, but nothing has been sent: the message store is not built yet.`,
+    );
+  };
 
   const field =
     "mt-1.5 w-full rounded-lg border border-plum/25 bg-white px-3 py-2 text-sm text-ink placeholder:text-ink/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum";
@@ -120,25 +170,68 @@ export default function MessagesPage() {
             />
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-3">
+          {/* attachments */}
+          <div className="mt-4">
+            <input
+              ref={fileInput}
+              id="attachments"
+              type="file"
+              multiple
+              accept={ACCEPT_ATTRIBUTE}
+              className="sr-only"
+              onChange={(e) => addFiles(e.target.files)}
+            />
+            <label
+              htmlFor="attachments"
+              className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-plum/30 px-4 py-2 text-sm font-medium text-plum transition-colors hover:bg-plum/10"
+            >
+              <Paperclip className="h-4 w-4" aria-hidden="true" />
+              Attach a file
+            </label>
+            <p className="mt-2 text-xs text-ink/60">{ALLOWED_SUMMARY}</p>
+
+            {attached.length ? (
+              <ul className="mt-3 flex flex-col gap-2">
+                {attached.map((a, i) => (
+                  <li
+                    key={`${a.file.name}-${i}`}
+                    className="flex items-center gap-3 rounded-lg border border-plum/20 bg-pink/30 px-3 py-2"
+                  >
+                    <FileText className="h-4 w-4 shrink-0 text-plum" aria-hidden="true" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm text-ink">{a.file.name}</span>
+                      <span className="block text-xs text-ink/60">
+                        {a.type.label} · {formatBytes(a.file.size)}
+                      </span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => removeFile(i)}
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ink/70 transition-colors hover:bg-plum/10"
+                    >
+                      <span className="sr-only">Remove {a.file.name}</span>
+                      <X className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
+            {fileError ? (
+              <p role="alert" className="mt-2 text-xs font-medium text-plum">
+                {fileError}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center gap-3">
             <button
               type="button"
-              onClick={() =>
-                setStatus(
-                  "That is written and ready, but nothing has been sent: the message store is not built yet.",
-                )
-              }
+              onClick={send}
               className="flex min-h-10 items-center gap-2 rounded-lg bg-plum px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-plum/90 active:scale-[0.96] motion-reduce:transition-none"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
               Send message
-            </button>
-            <button
-              type="button"
-              className="flex min-h-10 items-center gap-2 rounded-lg border border-plum/30 px-4 py-2 text-sm font-medium text-plum transition-colors hover:bg-plum/10"
-            >
-              <Paperclip className="h-4 w-4" aria-hidden="true" />
-              Attach a file
             </button>
             <span
               role="status"
