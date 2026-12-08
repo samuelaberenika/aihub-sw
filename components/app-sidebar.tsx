@@ -81,20 +81,28 @@ export const LogoIcon = () => (
   </Link>
 );
 
-/** Mark and wordmark together, for the open sidebar. */
+/**
+ * The Hub's own lock-up — the mark and the client's wordmark artwork — for the open
+ * sidebar. The wordmark is used as artwork rather than re-set in a font, which the
+ * brand sheet is explicit about, and the same file goes in the dashboard header so
+ * the two can never drift apart.
+ */
 export const Logo = () => (
   <Link
     href="/"
     aria-label="AI Hub South West home"
-    className="relative z-20 flex items-center gap-3 py-1"
+    className="relative z-20 flex items-center py-1"
   >
-    <Image src="/aihub-sw-icon.svg" alt="" width={36} height={36} unoptimized />
-    <motion.span
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="whitespace-pre text-sm font-semibold tracking-tight text-plum"
-    >
-      AI Hub South West
+    <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center">
+      <Image
+        src="/aihub-sw-logo.svg"
+        alt=""
+        width={192}
+        height={36}
+        priority
+        unoptimized
+        className="h-9 w-auto"
+      />
     </motion.span>
   </Link>
 );

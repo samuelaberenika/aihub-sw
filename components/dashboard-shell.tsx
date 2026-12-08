@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AppSidebar } from "@/components/app-sidebar";
@@ -69,10 +70,23 @@ export function DashboardShell({
 
       <main className="flex h-full flex-1 flex-col overflow-y-auto">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-plum/15 px-6 py-4">
-          <p className="text-sm text-ink/70">
-            {loaded && email ? `Signed in as ${email}` : "Your Hub account"}
-          </p>
-          <div className="flex items-center gap-2">
+          {/* the Hub's lock-up, in the client's own artwork, where the plain account
+              text used to be; it takes you back to the public site */}
+          <Link href="/" aria-label="AI Hub South West home" className="flex items-center">
+            <Image
+              src="/aihub-sw-logo.svg"
+              alt=""
+              width={192}
+              height={36}
+              priority
+              unoptimized
+              className="h-9 w-auto"
+            />
+          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="mr-1 text-sm text-ink/70">
+              {loaded && email ? `Signed in as ${email}` : "Your Hub account"}
+            </p>
             {awaitingReview ? (
               <span className="rounded-full bg-yellow/70 px-3 py-1 text-xs font-semibold text-ink">
                 With the Hub for review
