@@ -15,17 +15,34 @@ import { ArrowUpRight, CalendarDays, Info } from "lucide-react";
 type Post = { title: string; date: string; tag: string; blurb: string };
 type Note = { label: string; title: string };
 
-export function BlogSection({ posts, notes }: { posts: Post[]; notes: Note[] }) {
+export function BlogSection({
+  posts,
+  notes,
+  compact = false,
+  className,
+}: {
+  posts: Post[];
+  notes: Note[];
+  /** One column and smaller type, for when this sits in the side column. */
+  compact?: boolean;
+  className?: string;
+}) {
   return (
-    <section aria-labelledby="blog-heading" className="mt-6">
+    <section
+      aria-labelledby="blog-heading"
+      className={className ?? "mt-6"}
+    >
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="blog-heading" className="text-lg font-semibold tracking-tight text-plum">
+        <h2
+          id="blog-heading"
+          className={`font-semibold tracking-tight text-plum ${compact ? "text-sm" : "text-lg"}`}
+        >
           From the Hub
         </h2>
         <span className="text-xs font-medium text-ink/60">Sample content</span>
       </div>
 
-      <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+      <ul className={`mt-4 grid gap-4 ${compact ? "grid-cols-1" : "sm:grid-cols-2"}`}>
         {posts.map((p) => (
           <li key={p.title} className="rounded-xl border border-plum/20 bg-white p-4">
             <div className="flex items-center gap-2 text-xs text-ink/60">
@@ -48,7 +65,7 @@ export function BlogSection({ posts, notes }: { posts: Post[]; notes: Note[] }) 
         ))}
       </ul>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+      <div className={`mt-4 grid gap-3 ${compact ? "grid-cols-1" : "sm:grid-cols-3"}`}>
         {notes.map((n) => (
           <div
             key={n.title}

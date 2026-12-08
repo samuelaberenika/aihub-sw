@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, MessageSquare, Sparkles } from "lucide-react";
 import { DotPattern } from "@/components/ui/dot-pattern";
 import { cn } from "@/lib/utils";
 
@@ -74,18 +75,22 @@ export function MainFeature({
           {cta}
         </button>
 
-        <button
-          type="button"
-          className="mt-3 flex items-center gap-1 text-sm font-medium text-plum underline underline-offset-4"
-        >
-          {secondary}
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
-
-        <p className="mt-4 text-xs text-ink/60">
-          You can look without an account. Nothing is sent to anyone until you choose who to talk
-          to.
-        </p>
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+          <button
+            type="button"
+            className="flex items-center gap-1 text-sm font-medium text-plum underline underline-offset-4"
+          >
+            {secondary}
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+          <Link
+            href="/dashboard/messages"
+            className="flex items-center gap-1 text-sm font-medium text-plum underline underline-offset-4"
+          >
+            Start a message
+            <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </section>
   );
