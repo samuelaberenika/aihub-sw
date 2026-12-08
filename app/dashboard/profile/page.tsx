@@ -63,10 +63,12 @@ export default function ProfilePage() {
     setPending({ src: URL.createObjectURL(file), name: file.name });
   };
 
-  const useCrop = async (rect: CropRect) => {
+  // the source comes back with the rectangle: if the picture was turned, the crop
+  // refers to the turned copy, not to the file as it arrived
+  const useCrop = async (rect: CropRect, source: string) => {
     if (!pending) return;
     try {
-      const dataUrl = await cropToDataUrl(pending.src, rect);
+      const dataUrl = await cropToDataUrl(source, rect);
       writeAvatar(dataUrl);
       setAvatar(dataUrl);
     } catch {

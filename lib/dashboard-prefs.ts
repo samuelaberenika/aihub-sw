@@ -146,3 +146,51 @@ export function cropToDataUrl(src: string, rect: CropRect, size = 256): Promise<
     image.src = src;
   });
 }
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("could not read that image"));
+    image.src = src;
+  });
+}
+
+/**
+ * Turn a picture by some degrees and hand back a new source to work from.
+ *
+ * Rotation is baked into a fresh canvas rather than applied to the picture on
+ * screen, because the crop that comes out at the end is an upright rectangle of the
+ * picture's own pixels. If the element were merely rotated with a CSS transform, the
+ * rectangle under the circle would be a rotated one, and `drawImage` cannot take
+ * that. Baking it also means the cropper's arithmetic never has to know about
+ * angles.
+ *
+ * The working copy is capped at 1600px on its long side. An avatar is 256px, so
+ * nothing is lost, and turning a phone photograph at full size on every nudge of the
+ * slider would be felt.
+ */
+export async function rotateToDataUrl(src: string, degrees: number, maxSide = 1600): Promise<string> {
+  const image = await loadImage(src);
+  const rad = (degrees * Math.PI) / 180;
+  const cos = Math.abs(Math.cos(rad));
+  const sin = Math.abs(Math.sin(rad));
+
+  const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
+  const w = image.width * scale;
+  const h = image.height * scale;
+  const outW = Math.max(1, Math.round(w * cos + h * sin));
+  const outH = Math.max(1, Math.round(w * sin + h * cos));
+
+  const canvas = document.createElement("canvas");
+  canvas.width = outW;
+  canvas.height = outH;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("no 2d context");
+
+  ctx.translate(outW / 2, outH / 2);
+  ctx.rotate(rad);
+  ctx.drawImage(image, -w / 2, -h / 2, w, h);
+
+  return canvas.toDataURL("image/jpeg", 0.92);
+}
