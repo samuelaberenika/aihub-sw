@@ -50,7 +50,7 @@ export function TextField({
         aria-describedby={describedBy}
         aria-invalid={error ? true : undefined}
         className={
-          "w-full rounded-lg border-2 bg-white px-3 py-2.5 text-ink outline-none transition focus:border-plum " +
+          "w-full rounded-lg border-2 bg-card px-3 py-2.5 text-ink outline-none transition focus:border-plum " +
           (error ? "border-coral" : "border-ink/20")
         }
       />
@@ -118,7 +118,7 @@ export function PasswordField({
           aria-describedby={describedBy}
           aria-invalid={error ? true : undefined}
           className={
-            "w-full rounded-lg border-2 bg-white px-3 py-2.5 text-ink outline-none transition focus:border-plum " +
+            "w-full rounded-lg border-2 bg-card px-3 py-2.5 text-ink outline-none transition focus:border-plum " +
             (error ? "border-coral" : "border-ink/20")
           }
         />
@@ -126,7 +126,7 @@ export function PasswordField({
           type="button"
           onClick={() => setVisible((current) => !current)}
           aria-label={visible ? "Hide password" : "Show password"}
-          className="shrink-0 rounded-lg border-2 border-ink/20 bg-white px-3 py-2.5 text-sm font-medium text-ink hover:border-plum"
+          className="shrink-0 rounded-lg border-2 border-ink/20 bg-card px-3 py-2.5 text-sm font-medium text-ink hover:border-plum"
         >
           {visible ? "Hide" : "Show"}
         </button>

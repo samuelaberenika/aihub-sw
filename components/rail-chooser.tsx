@@ -34,8 +34,8 @@ export function RailChooserTrigger({
       // a screen reader announces has to come from here rather than from a tooltip
       title={open ? "Done customising" : "Customise this page"}
       className={cn(
-        "flex h-9 w-9 items-center justify-center rounded-lg border border-plum/25 bg-white/80 text-plum transition-colors hover:bg-plum/10",
-        open && "border-plum bg-plum text-white hover:bg-plum",
+        "flex h-9 w-9 items-center justify-center rounded-lg border border-plum/25 bg-card/80 text-plum transition-colors hover:bg-plum/10",
+        open && "border-plum bg-action text-white hover:bg-action",
         className,
       )}
     >
@@ -59,7 +59,7 @@ export function RailChooser({
   return (
     <section
       aria-label="Choose what is on the right"
-      className="rounded-xl border border-plum/25 bg-white p-4"
+      className="rounded-xl border border-plum/25 bg-card p-4"
     >
       <h2 className="text-sm font-semibold text-ink">What is on the right</h2>
       <p className="mt-1 text-sm text-ink/70">
@@ -90,7 +90,7 @@ export function RailChooser({
                   aria-hidden="true"
                   className={cn(
                     "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border",
-                    on ? "border-plum bg-plum text-white" : "border-ink/30",
+                    on ? "border-plum bg-action text-white" : "border-ink/30",
                   )}
                 >
                   {on ? <Check className="h-3 w-3" /> : null}

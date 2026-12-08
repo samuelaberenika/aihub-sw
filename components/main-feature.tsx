@@ -43,7 +43,7 @@ export function MainFeature({
   return (
     <section
       aria-labelledby="main-feature-heading"
-      className="relative overflow-hidden rounded-2xl border border-plum/20 bg-white"
+      className="relative overflow-hidden rounded-2xl border border-plum/20 bg-card"
     >
       <DotPattern
         className={cn("[mask-image:radial-gradient(460px_circle_at_center,white,transparent)]")}
@@ -54,7 +54,7 @@ export function MainFeature({
       {label || actions ? (
         <div className="absolute right-3 top-3 z-20 flex items-center gap-2">
           {label ? (
-            <span className="rounded-full border border-plum/25 bg-white/80 px-3 py-1 text-xs font-medium text-plum">
+            <span className="rounded-full border border-plum/25 bg-card/80 px-3 py-1 text-xs font-medium text-plum">
               {label}
             </span>
           ) : null}
@@ -83,12 +83,12 @@ export function MainFeature({
           value={brief}
           onChange={(e) => setBrief(e.target.value)}
           placeholder={placeholder}
-          className="mt-6 w-full resize-none rounded-xl border border-plum/25 bg-white px-4 py-3 text-left text-sm text-ink placeholder:text-ink/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
+          className="mt-6 w-full resize-none rounded-xl border border-plum/25 bg-card px-4 py-3 text-left text-sm text-ink placeholder:text-ink/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
         />
 
         <button
           type="button"
-          className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-plum px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-plum/90 sm:w-auto sm:px-8"
+          className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-action px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-action/90 sm:w-auto sm:px-8"
         >
           <Sparkles className="h-4 w-4" aria-hidden="true" />
           {cta}

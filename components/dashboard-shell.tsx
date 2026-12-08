@@ -54,7 +54,7 @@ export function DashboardShell({
   const name = profileName || (email ? email.split("@")[0] : "Your account");
 
   return (
-    <div className="flex h-screen w-full flex-col overflow-hidden bg-[#f7eef4] md:flex-row">
+    <div className="flex h-screen w-full flex-col overflow-hidden bg-page md:flex-row">
       <AppSidebar
         open={open}
         setOpen={setOpen}

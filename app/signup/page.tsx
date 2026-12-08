@@ -98,7 +98,7 @@ export default function SignUpPage() {
 
         <button
           type="submit"
-          className="w-full rounded-lg bg-plum px-4 py-3 font-semibold text-white hover:bg-plum/90"
+          className="w-full rounded-lg bg-action px-4 py-3 font-semibold text-white hover:bg-action/90"
         >
           Create account
         </button>

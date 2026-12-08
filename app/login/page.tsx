@@ -98,7 +98,7 @@ export default function LoginPage() {
 
         <button
           type="submit"
-          className="w-full rounded-lg bg-plum px-4 py-3 font-semibold text-white hover:bg-plum/90"
+          className="w-full rounded-lg bg-action px-4 py-3 font-semibold text-white hover:bg-action/90"
         >
           Log in
         </button>
@@ -110,7 +110,7 @@ export default function LoginPage() {
           setNotConnected(false);
           setLinkSent(true);
         }}
-        className="mt-3 w-full rounded-lg border-2 border-ink/20 bg-white px-4 py-3 font-medium text-ink hover:border-plum"
+        className="mt-3 w-full rounded-lg border-2 border-ink/20 bg-card px-4 py-3 font-medium text-ink hover:border-plum"
       >
         Email me a sign-in link
       </button>

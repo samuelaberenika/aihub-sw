@@ -15,7 +15,7 @@ export default function StepProgress({ step, total = 3 }: { step: number; total?
         {Array.from({ length: total }, (_, index) => (
           <span
             key={index}
-            className={`h-1 flex-1 rounded-full ${index < step ? "bg-plum" : "bg-plum/20"}`}
+            className={`h-1 flex-1 rounded-full ${index < step ? "bg-action" : "bg-plum/20"}`}
           />
         ))}
       </div>

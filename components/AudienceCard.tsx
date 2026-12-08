@@ -19,7 +19,7 @@ export default function AudienceCard({
 }) {
   const backgrounds: Record<Audience["tone"], string> = {
     coral: "bg-coral",
-    plum: "bg-plum text-white",
+    plum: "bg-action text-white",
     periwinkle: "bg-periwinkle",
     yellow: "bg-yellow",
   };

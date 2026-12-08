@@ -51,7 +51,7 @@ export default function ChoosePage() {
         type="button"
         onClick={handleContinue}
         disabled={!selected}
-        className="mt-6 w-full rounded-lg bg-plum px-4 py-3 font-semibold text-white hover:bg-plum/90 disabled:cursor-not-allowed disabled:bg-plum/40"
+        className="mt-6 w-full rounded-lg bg-action px-4 py-3 font-semibold text-white hover:bg-action/90 disabled:cursor-not-allowed disabled:bg-plum/40"
       >
         Continue
       </button>

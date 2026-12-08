@@ -3,19 +3,78 @@
 @tailwind utilities;
 
 /*
+ * Colour tokens.
+ *
+ * Every colour the interface uses is declared here once, as three numbers rather
+ * than a hex string, so Tailwind can still apply an opacity — `bg-plum/15` works
+ * because the value arrives as `rgb(var(--plum) / 0.15)`.
+ *
+ * The light values are the Hub's own palette: a soft pink page, white cards, and
+ * the brand plum. The dark values are graphite and slate grey, the same palette
+ * cooled right down: a near-black page, a slightly lifted card, and an accent
+ * plum lightened until it reads on a dark ground.
+ *
+ * Two plums are deliberate. `--plum` is for text, icons and borders, where the
+ * colour has to be light enough to read against a dark page. `--action` is for
+ * filled buttons, where the colour has to be dark enough for white text to read
+ * on top of it. On a light page they are the same colour; on a dark one they
+ * have to part company, and one plum cannot do both jobs.
+ */
+:root {
+  --page: 247 238 244;
+  --card: 255 255 255;
+  --rail: 232 202 224;
+  --ink: 33 33 32;
+  --plum: 99 21 73;
+  --action: 99 21 73;
+  --teal: 34 86 82;
+  --yellow: 239 229 46;
+  --coral: 255 99 74;
+  --pink: 232 202 224;
+  --periwinkle: 193 200 230;
+  --sand: 221 200 188;
+  color-scheme: light;
+}
+
+.dark {
+  --page: 22 24 28;
+  --card: 31 34 39;
+  --rail: 26 29 34;
+  --ink: 230 233 237;
+  --plum: 214 152 189;
+  --action: 126 42 95;
+  --teal: 127 191 182;
+  --yellow: 239 229 46;
+  --coral: 255 138 116;
+  --pink: 205 150 184;
+  --periwinkle: 165 175 214;
+  --sand: 213 194 183;
+  color-scheme: dark;
+}
+
+/*
  * Base typography and background for the whole app.
  *
- * The page background is the brand's soft pink rather than plain white, which is
- * how the Hub's own designs look, and the text colour is the brand ink so contrast
- * stays high against it.
+ * The page background is the brand's soft pink in light, graphite in dark; the
+ * text colour follows the same token so contrast holds either way.
  */
 body {
-  background-color: #f7eef4;
-  color: #212120;
+  background-color: rgb(var(--page));
+  color: rgb(var(--ink));
 }
 
 /* Keyboard users need to see where they are; the browser default is easy to miss. */
 :focus-visible {
-  outline: 3px solid #631549;
+  outline: 3px solid rgb(var(--plum));
   outline-offset: 2px;
+}
+
+/* Anything that changes with the theme moves rather than jumps, but only where
+   the person has not asked for motion to stop. */
+@media (prefers-reduced-motion: no-preference) {
+  body {
+    transition:
+      background-color 200ms ease,
+      color 200ms ease;
+  }
 }

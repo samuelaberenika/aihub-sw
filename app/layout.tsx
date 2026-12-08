@@ -26,12 +26,27 @@ export const metadata: Metadata = {
 };
 
 /**
+ * The saved theme, applied before the first paint.
+ *
+ * Reading the preference inside a component would mean painting light and then
+ * switching to dark — a white flash on every navigation for anyone who chose dark.
+ * A few lines of blocking script in the head is the standard way to avoid it, and
+ * this is the one place in the app where a script tag is the right answer.
+ */
+const THEME_SCRIPT = `(function(){try{var s=localStorage.getItem('aihub.theme');var d=s?s==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;if(d){document.documentElement.classList.add('dark')}}catch(e){}})();`;
+
+/**
  * The frame around every page: the language for screen readers and search engines,
- * the font, and the page background colour.
+ * the font, the page background colour, and the theme.
  */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" className={dmSans.variable}>
+    // suppressHydrationWarning: the class list on <html> is set before React
+    // hydrates, deliberately, so a difference there is expected rather than a bug
+    <html lang="en-GB" className={dmSans.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-screen font-sans antialiased">{children}</body>
     </html>
   );
