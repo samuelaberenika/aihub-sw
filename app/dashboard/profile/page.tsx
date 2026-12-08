@@ -4,11 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { Check, ImagePlus, Trash2 } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { DashboardShell } from "@/components/dashboard-shell";
+import { ImageCropper, type CropRect } from "@/components/image-cropper";
 import {
   EMPTY_PROFILE,
+  cropToDataUrl,
   readAvatar,
   readProfile,
-  toAvatarDataUrl,
   writeAvatar,
   writeProfile,
   type Profile,
@@ -32,6 +33,7 @@ export default function ProfilePage() {
   const [avatar, setAvatar] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState<{ src: string; name: string } | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -50,19 +52,41 @@ export default function ProfilePage() {
     window.setTimeout(() => setSaved(false), 3000);
   };
 
-  const choosePicture = async (file: File | undefined) => {
+  const choosePicture = (file: File | undefined) => {
     if (!file) return;
     setError(null);
+    if (!file.type.startsWith("image/")) {
+      setError("That is not an image. A JPG or PNG will work.");
+      return;
+    }
+    // an object URL, so the cropper can show the file without loading it twice
+    setPending({ src: URL.createObjectURL(file), name: file.name });
+  };
+
+  const useCrop = async (rect: CropRect) => {
+    if (!pending) return;
     try {
-      const dataUrl = await toAvatarDataUrl(file);
+      const dataUrl = await cropToDataUrl(pending.src, rect);
       writeAvatar(dataUrl);
       setAvatar(dataUrl);
     } catch {
       setError("That file could not be read as an image. A JPG or PNG will work.");
+    } finally {
+      URL.revokeObjectURL(pending.src);
+      setPending(null);
+      if (fileInput.current) fileInput.current.value = "";
     }
   };
 
+  const cancelCrop = () => {
+    if (pending) URL.revokeObjectURL(pending.src);
+    setPending(null);
+    if (fileInput.current) fileInput.current.value = "";
+  };
+
   const clearPicture = () => {
+    if (pending) URL.revokeObjectURL(pending.src);
+    setPending(null);
     writeAvatar(null);
     setAvatar(null);
     if (fileInput.current) fileInput.current.value = "";
@@ -110,28 +134,43 @@ export default function ProfilePage() {
               className="sr-only"
               onChange={(e) => choosePicture(e.target.files?.[0])}
             />
-            <div className="flex w-full flex-col gap-2">
-              <label
-                htmlFor="picture"
-                className="flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-plum px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-plum/90 active:scale-[0.96] motion-reduce:transition-none"
-              >
-                <ImagePlus className="h-4 w-4" aria-hidden="true" />
-                {avatar ? "Choose a different picture" : "Choose a picture"}
-              </label>
-              {avatar ? (
-                <button
-                  type="button"
-                  onClick={clearPicture}
-                  className="flex min-h-10 items-center justify-center gap-2 rounded-lg border border-plum/30 px-4 py-2 text-sm font-medium text-plum transition-colors hover:bg-plum/10"
-                >
-                  <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  Remove it
-                </button>
-              ) : null}
-            </div>
-            <p className="text-center text-xs text-ink/60">
-              A square picture works best. It is shrunk to 256 pixels before it is saved.
-            </p>
+
+            {pending ? (
+              // choosing a picture opens the cropper rather than committing to a guess
+              // at the middle of the file
+              <ImageCropper
+                src={pending.src}
+                fileName={pending.name}
+                onCancel={cancelCrop}
+                onConfirm={useCrop}
+              />
+            ) : (
+              <>
+                <div className="flex w-full flex-col gap-2">
+                  <label
+                    htmlFor="picture"
+                    className="flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-plum px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-plum/90 active:scale-[0.96] motion-reduce:transition-none"
+                  >
+                    <ImagePlus className="h-4 w-4" aria-hidden="true" />
+                    {avatar ? "Choose a different picture" : "Choose a picture"}
+                  </label>
+                  {avatar ? (
+                    <button
+                      type="button"
+                      onClick={clearPicture}
+                      className="flex min-h-10 items-center justify-center gap-2 rounded-lg border border-plum/30 px-4 py-2 text-sm font-medium text-plum transition-colors hover:bg-plum/10"
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      Remove it
+                    </button>
+                  ) : null}
+                </div>
+                <p className="text-center text-xs text-ink/60">
+                  You choose which part of it becomes the circle. It is shrunk to 256 pixels before
+                  it is saved.
+                </p>
+              </>
+            )}
             {error ? (
               <p role="alert" className="text-center text-xs font-medium text-plum">
                 {error}
