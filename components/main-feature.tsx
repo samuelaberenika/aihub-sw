@@ -24,6 +24,8 @@ export function MainFeature({
   placeholder,
   cta,
   secondary,
+  label,
+  actions,
 }: {
   eyebrow: string;
   title: string;
@@ -31,6 +33,10 @@ export function MainFeature({
   placeholder: string;
   cta: string;
   secondary: string;
+  /** Which path this account took, shown quietly in the corner of the panel. */
+  label?: string;
+  /** Controls that belong to this panel rather than to a bar above it. */
+  actions?: React.ReactNode;
 }) {
   const [brief, setBrief] = useState("");
 
@@ -42,6 +48,19 @@ export function MainFeature({
       <DotPattern
         className={cn("[mask-image:radial-gradient(460px_circle_at_center,white,transparent)]")}
       />
+
+      {/* the account's path and the panel's own controls sit in the corner of the
+          box, so the box is the whole thing and needs no bar above it */}
+      {label || actions ? (
+        <div className="absolute right-3 top-3 z-20 flex items-center gap-2">
+          {label ? (
+            <span className="rounded-full border border-plum/25 bg-white/80 px-3 py-1 text-xs font-medium text-plum">
+              {label}
+            </span>
+          ) : null}
+          {actions}
+        </div>
+      ) : null}
 
       <div className="relative z-10 mx-auto flex w-full max-w-2xl flex-col items-center px-6 py-12 text-center">
         <span className="rounded-full bg-plum/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-plum">
