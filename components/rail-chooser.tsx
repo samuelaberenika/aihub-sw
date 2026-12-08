@@ -30,13 +30,17 @@ export function RailChooserTrigger({
       type="button"
       onClick={onToggle}
       aria-expanded={open}
+      // the control is an icon because it sits in the corner of the box, so the name
+      // a screen reader announces has to come from here rather than from a tooltip
+      title={open ? "Done customising" : "Customise this page"}
       className={cn(
-        "flex min-h-10 items-center gap-2 rounded-lg border border-plum/25 px-3 py-2 text-sm font-medium text-plum transition-colors hover:bg-plum/10",
+        "flex h-9 w-9 items-center justify-center rounded-lg border border-plum/25 bg-white/80 text-plum transition-colors hover:bg-plum/10",
+        open && "border-plum bg-plum text-white hover:bg-plum",
         className,
       )}
     >
+      <span className="sr-only">{open ? "Done customising" : "Customise this page"}</span>
       <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-      {open ? "Done" : "Customise this page"}
     </button>
   );
 }

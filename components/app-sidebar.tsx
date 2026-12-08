@@ -6,11 +6,9 @@ import { motion } from "framer-motion";
 import {
   Bookmark,
   FileText,
-  Globe,
   LayoutDashboard,
   LogOut,
   MessageSquare,
-  Settings,
   Sparkles,
   UserCog,
   Users,
@@ -41,7 +39,8 @@ export function navItems(sections: string[]): NavItem[] {
     "#matches",
     "#saved",
     "#recommended",
-    "#profile",
+    // the profile is a page of its own now, not a panel to jump to
+    "/dashboard/profile",
     "#blog-heading",
   ];
 
@@ -60,12 +59,8 @@ export function navItems(sections: string[]): NavItem[] {
       href: "/dashboard/messages",
       icon: <MessageSquare className="h-5 w-5" />,
     },
-    {
-      label: "Customise profile",
-      href: "/dashboard/profile",
-      icon: <Settings className="h-5 w-5" />,
-    },
-    { label: "Back to the site", href: "/", icon: <Globe className="h-5 w-5" /> },
+    // Sign out is the way off the dashboard. There is no "back to the site": the
+    // public pages are somewhere you arrive from, not somewhere to navigate to.
     { label: "Sign out", href: "/login", icon: <LogOut className="h-5 w-5" /> },
   ];
 }
@@ -73,8 +68,10 @@ export function navItems(sections: string[]): NavItem[] {
 /** The mark on its own, for the collapsed rail. */
 export const LogoIcon = () => (
   <Link
-    href="/"
-    aria-label="AI Hub South West home"
+    // the overview, not the public site: the platform is where you are, and the
+    // public pages are somewhere you arrived from
+    href="/dashboard"
+    aria-label="AI Hub South West — your overview"
     className="relative z-20 flex shrink-0 items-center py-1"
   >
     <Image src="/aihub-sw-icon.svg" alt="" width={36} height={36} unoptimized />
@@ -84,13 +81,12 @@ export const LogoIcon = () => (
 /**
  * The Hub's own lock-up — the mark and the client's wordmark artwork — for the open
  * sidebar. The wordmark is used as artwork rather than re-set in a font, which the
- * brand sheet is explicit about, and the same file goes in the dashboard header so
- * the two can never drift apart.
+ * brand sheet is explicit about.
  */
 export const Logo = () => (
   <Link
-    href="/"
-    aria-label="AI Hub South West home"
+    href="/dashboard"
+    aria-label="AI Hub South West — your overview"
     className="relative z-20 flex items-center py-1"
   >
     <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center">

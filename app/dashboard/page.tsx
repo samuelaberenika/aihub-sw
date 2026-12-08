@@ -404,23 +404,14 @@ export default function DashboardPage() {
 
   return (
     <DashboardShell activeHref="/dashboard">
-      {/* the trigger stays on the page whether or not the column is showing, so an
-          emptied column can always be got back */}
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        <RailChooserTrigger
-          open={chooserOpen}
-          onToggle={() => setChooserOpen((o) => !o)}
-        />
-      </div>
-
       {chooserOpen ? (
-        <div className="mt-4">
+        <div className="mb-4">
           <RailChooser value={rail} onChange={updateRail} />
         </div>
       ) : null}
 
       {loaded && !audience ? (
-        <div className="mt-4">
+        <div className="mb-4">
           <Notice tone="info">
             No path has been chosen yet.{" "}
             <Link href="/choose" className="font-semibold text-plum underline">
@@ -432,12 +423,23 @@ export default function DashboardPage() {
       ) : null}
 
       <div
-        className={`mt-5 ${
+        className={`${
           hasRail ? "grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]" : "flex flex-col"
         }`}
       >
         <div className="min-w-0">
-          <MainFeature {...content.feature} />
+          <MainFeature
+            {...content.feature}
+            label={audience?.label ?? "Account"}
+            // the control lives in the corner of the box now that nothing sits above
+            // it, so an emptied column can always be got back
+            actions={
+              <RailChooserTrigger
+                open={chooserOpen}
+                onToggle={() => setChooserOpen((o) => !o)}
+              />
+            }
+          />
           {!inRail("matches") ? matchesPanel : null}
           {!inRail("blog") ? <BlogSection posts={POSTS} notes={NOTES} /> : null}
         </div>
@@ -451,12 +453,6 @@ export default function DashboardPage() {
             {inRail("blog") ? (
               <BlogSection posts={POSTS} notes={NOTES} compact className="mt-0" />
             ) : null}
-
-            <p className="text-center text-sm text-ink/70">
-              <Link href="/" className="font-semibold text-plum underline">
-                Back to the site
-              </Link>
-            </p>
           </aside>
         ) : null}
       </div>
