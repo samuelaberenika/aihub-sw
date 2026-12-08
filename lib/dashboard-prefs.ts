@@ -84,6 +84,8 @@ export type Profile = {
   sector: string;
   location: string;
   about: string;
+  /** Why they are here, in their words. Feeds what gets recommended to them. */
+  reason: string;
 };
 
 export const EMPTY_PROFILE: Profile = {
@@ -92,6 +94,7 @@ export const EMPTY_PROFILE: Profile = {
   sector: "",
   location: "",
   about: "",
+  reason: "",
 };
 
 export function readProfile(): Profile {
@@ -102,6 +105,7 @@ export function readProfile(): Profile {
     sector: typeof stored.sector === "string" ? stored.sector : "",
     location: typeof stored.location === "string" ? stored.location : "",
     about: typeof stored.about === "string" ? stored.about : "",
+    reason: typeof stored.reason === "string" ? stored.reason : "",
   };
 }
 

@@ -74,11 +74,12 @@ export default function ProfilePage() {
   return (
     <DashboardShell activeHref="/dashboard/profile">
       <h1 className="text-2xl font-semibold tracking-tight text-plum [text-wrap:balance]">
-        Customise your profile
+        Your profile
       </h1>
       <p className="mt-1 max-w-2xl text-sm text-ink/70">
-        What you put here is what people see when they are matched with you. Saved in this browser,
-        on this device — the account store is not built yet, and this page will say so until it is.
+        Your picture and your details in one place — what people see when they are matched with you,
+        and what the Hub uses to decide what to recommend. Saved in this browser, on this device:
+        the account store is not built yet, and this page will say so until it is.
       </p>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
@@ -209,6 +210,26 @@ export default function ProfilePage() {
               value={profile.about}
               onChange={(e) => set("about")(e.target.value)}
               placeholder="A few lines in your own words. What you do, and what you would like to be asked about."
+              className={`${field} resize-y`}
+            />
+          </div>
+
+          {/* the one field that changes what the Hub puts in front of you */}
+          <div className="mt-4">
+            <label htmlFor="reason" className="text-sm font-medium text-ink">
+              Why you are here
+            </label>
+            <p className="mt-0.5 text-xs text-ink/60">
+              This is the one that changes what you are shown. Say what you are hoping the Hub will
+              help with, in your own words — the events, guides and people you are recommended come
+              from it.
+            </p>
+            <textarea
+              id="reason"
+              rows={3}
+              value={profile.reason}
+              onChange={(e) => set("reason")(e.target.value)}
+              placeholder="e.g. I want to find somebody local who has done this before. I would rather talk to a person than work through a directory."
               className={`${field} resize-y`}
             />
           </div>
