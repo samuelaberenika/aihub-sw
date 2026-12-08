@@ -113,17 +113,22 @@ export function writeProfile(profile: Profile): void {
   write(KEYS.profile, profile);
 }
 
+export type CropRect = { sx: number; sy: number; sw: number };
+
 /**
- * Shrink a chosen image to a square thumbnail before storing it.
+ * Draw the chosen part of a picture into a square thumbnail and return it as a data
+ * URL.
  *
  * A phone photograph is several megabytes and localStorage holds about five in
- * total, so storing the file as chosen fails on the second attempt. Drawing it to
- * a 256px canvas first keeps the quality that matters for an avatar and the size
- * that fits.
+ * total, so storing the file as chosen fails on the second attempt. A 256px square
+ * keeps the quality that matters for an avatar and the size that fits.
+ *
+ * The rectangle arrives from the cropper in the picture's own pixels, so what gets
+ * stored is exactly what was inside the circle on screen rather than a guess at the
+ * middle of the file.
  */
-export function toAvatarDataUrl(file: File, size = 256): Promise<string> {
+export function cropToDataUrl(src: string, rect: CropRect, size = 256): Promise<string> {
   return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
     const image = new Image();
     image.onload = () => {
       const canvas = document.createElement("canvas");
@@ -131,22 +136,13 @@ export function toAvatarDataUrl(file: File, size = 256): Promise<string> {
       canvas.height = size;
       const ctx = canvas.getContext("2d");
       if (!ctx) {
-        URL.revokeObjectURL(url);
         reject(new Error("no 2d context"));
         return;
       }
-      // centre-crop so a portrait or landscape photo still fills the square
-      const scale = Math.max(size / image.width, size / image.height);
-      const w = image.width * scale;
-      const h = image.height * scale;
-      ctx.drawImage(image, (size - w) / 2, (size - h) / 2, w, h);
-      URL.revokeObjectURL(url);
-      resolve(canvas.toDataURL("image/jpeg", 0.82));
+      ctx.drawImage(image, rect.sx, rect.sy, rect.sw, rect.sw, 0, 0, size, size);
+      resolve(canvas.toDataURL("image/jpeg", 0.85));
     };
-    image.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error("could not read that image"));
-    };
-    image.src = url;
+    image.onerror = () => reject(new Error("could not read that image"));
+    image.src = src;
   });
 }
