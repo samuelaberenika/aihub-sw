@@ -9,23 +9,28 @@ import {
   Globe,
   LayoutDashboard,
   LogOut,
+  MessageSquare,
+  Settings,
   Sparkles,
   UserCog,
   Users,
 } from "lucide-react";
 import { Sidebar, SidebarBody, SidebarLink } from "@/components/ui/sidebar";
+import { Avatar } from "@/components/avatar";
 import { cn } from "@/lib/utils";
 
 /**
  * The dashboard's navigation.
  *
  * The section names are the same words the wireframes use for the panels on the
- * page, so the menu and the page agree with each other. The last two entries lead
- * off the dashboard — back to the public site, and out of the account.
+ * page, so the menu and the page agree with each other. Then the two account pages
+ * — messages, and customising the profile — and finally the two entries that lead
+ * off the dashboard: back to the public site, and out of the account.
  *
  * Everything links to something that exists: the dashboard's own sections are
- * anchors, and the two that leave point at real routes. A prototype with dead menu
- * links teaches a reviewer the wrong thing about the build.
+ * anchors on the overview, the account pages are real routes, and the two that
+ * leave point at real routes too. A prototype with dead menu links teaches a
+ * reviewer the wrong thing about the build.
  */
 export type NavItem = { label: string; href: string; icon: React.ReactNode };
 
@@ -50,6 +55,16 @@ export function navItems(sections: string[]): NavItem[] {
         return <Icon className="h-5 w-5" />;
       })(),
     })),
+    {
+      label: "Messages",
+      href: "/dashboard/messages",
+      icon: <MessageSquare className="h-5 w-5" />,
+    },
+    {
+      label: "Customise profile",
+      href: "/dashboard/profile",
+      icon: <Settings className="h-5 w-5" />,
+    },
     { label: "Back to the site", href: "/", icon: <Globe className="h-5 w-5" /> },
     { label: "Sign out", href: "/login", icon: <LogOut className="h-5 w-5" /> },
   ];
@@ -90,6 +105,7 @@ export function AppSidebar({
   sections,
   name,
   detail,
+  avatar,
   activeHref = "/dashboard",
 }: {
   open: boolean;
@@ -97,6 +113,7 @@ export function AppSidebar({
   sections: string[];
   name: string;
   detail: string;
+  avatar?: string | null;
   activeHref?: string;
 }) {
   const links = navItems(sections);
@@ -129,12 +146,7 @@ export function AppSidebar({
               !open && "justify-center px-0",
             )}
           >
-            <span
-              aria-hidden="true"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-plum text-sm font-semibold text-white"
-            >
-              {name.slice(0, 1).toUpperCase()}
-            </span>
+            <Avatar src={avatar} name={name} size={36} />
             {open && (
               <span className="min-w-0">
                 <span className="block truncate text-sm font-medium text-ink">{name}</span>

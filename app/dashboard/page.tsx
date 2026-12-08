@@ -3,26 +3,27 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CalendarDays, ChevronRight, Sparkles } from "lucide-react";
-import { AppSidebar } from "@/components/app-sidebar";
 import { BlogSection } from "@/components/blog-section";
+import { DashboardShell } from "@/components/dashboard-shell";
 import { MainFeature } from "@/components/main-feature";
 import Notice from "@/components/Notice";
+import { RailChooser, RailChooserTrigger } from "@/components/rail-chooser";
+import { readRail, writeRail, type RailPanel } from "@/lib/dashboard-prefs";
 import { audienceById, type Audience, type AudienceId } from "@/lib/palette";
 import { readDraft } from "@/lib/signup-flow";
 
 /**
  * The dashboard a person lands on after signing up.
  *
- * The shape is: the main feature at the centre — saying what you need and being
- * shown who can help, over the dot pattern — then what has happened so far, then
- * the Hub's writing and the other information underneath. To the side sits what you
- * have kept, the one recommendation with its reason, and how complete your profile
- * is. The sidebar carries the same names as the page, so the menu and the page
- * cannot disagree.
+ * The main feature sits at the centre — saying what you need and being shown who can
+ * help, over the dot pattern — with what has happened so far and the Hub's writing
+ * beneath it. What goes in the side column is the account's own choice: any of the
+ * panels can be moved there, and turning them all off leaves the page as just the
+ * box with everything below it. The choice is remembered per browser.
  *
- * The wording in the panels is the client's own, taken from the wireframes, and it
- * is sample content: the panels are built and the data arrives with the back end.
- * The page says so rather than passing it off as live.
+ * The wording in the panels is the client's own, taken from the wireframes, and it is
+ * sample content: the panels are built and the data arrives with the back end. The
+ * page says so rather than passing it off as live.
  */
 
 type Match = { title: string; when: string; summary: string; action?: string };
@@ -43,6 +44,16 @@ type Rail = {
   profilePrompt: string;
 };
 
+/**
+ * The people on the Hub's own side, who the account deals with. These are the two
+ * names the client gave us; the rest of the saved list stays placeholder until they
+ * send the real ones.
+ */
+const HUB_CONTACTS = [
+  { name: "Matt Fleming", place: "AI Hub South West" },
+  { name: "Christina Wilkins", place: "AI Hub South West" },
+];
+
 const CONTENT: Record<
   AudienceId,
   { lead: string; empty: string; feature: Feature; matches: Match[]; rail: Rail }
@@ -54,7 +65,7 @@ const CONTENT: Record<
     feature: {
       eyebrow: "Start a match",
       title: "Describe the problem in your own words",
-      hint: "Plain English is fine. The more you tell us — what you have tried, what the deadline is, who it is for — the better the shortlist.",
+      hint: "You can describe it in plain English. Nothing is sent to anyone until you choose who to talk to.",
       placeholder:
         "e.g. We need someone to get our product data in order before the busy season, and nobody here has done it before.",
       cta: "Find someone",
@@ -76,10 +87,7 @@ const CONTENT: Record<
     ],
     rail: {
       savedTitle: "Saved providers",
-      saved: [
-        { name: "Dan Rowe", place: "Exeter" },
-        { name: "Tom Bellamy", place: "remote" },
-      ],
+      saved: HUB_CONTACTS,
       recommendation: {
         label: "Worth a look",
         title: "“Quotes without the evenings” workshop · 4 Dec",
@@ -96,7 +104,7 @@ const CONTENT: Record<
     feature: {
       eyebrow: "Your listing",
       title: "Tell us what you are good at",
-      hint: "The clearer your listing, the better the matches you are shown. Describe the work you want, not every job you have ever done.",
+      hint: "You can describe it in plain English. Nothing goes live until the Hub has checked it.",
       placeholder:
         "e.g. I help small manufacturers get their data into shape, usually two to six weeks of work.",
       cta: "Update your listing",
@@ -118,10 +126,7 @@ const CONTENT: Record<
     ],
     rail: {
       savedTitle: "Businesses you kept",
-      saved: [
-        { name: "Harbour Print", place: "Plymouth" },
-        { name: "Tamar Joinery", place: "Tavistock" },
-      ],
+      saved: HUB_CONTACTS,
       recommendation: {
         label: "Worth a look",
         title: "“Getting started with AI” · 11 Dec",
@@ -138,7 +143,7 @@ const CONTENT: Record<
     feature: {
       eyebrow: "Start a project",
       title: "Say what your students need",
-      hint: "A speaker, a placement, a live brief — describe it the way you would say it to a colleague, and we will find people who have done it before.",
+      hint: "You can describe it in plain English. Nothing is sent to anyone until you choose who to contact.",
       placeholder:
         "e.g. We want someone to talk to Year 12 about what AI does in a real workplace, in March.",
       cta: "Find a partner",
@@ -159,10 +164,7 @@ const CONTENT: Record<
     ],
     rail: {
       savedTitle: "Providers you kept",
-      saved: [
-        { name: "Priya Raman", place: "Bristol" },
-        { name: "Tom Bellamy", place: "remote" },
-      ],
+      saved: HUB_CONTACTS,
       recommendation: {
         label: "Worth a look",
         title: "“AI in the classroom, honestly” · 8 Dec",
@@ -179,7 +181,7 @@ const CONTENT: Record<
     feature: {
       eyebrow: "Start here",
       title: "Ask the question you have been meaning to ask",
-      hint: "There is no such thing as a silly one. If you are not sure whether AI is the right answer to your problem, say so — that is a useful thing to know.",
+      hint: "You can describe it in plain English. Nothing is sent to anyone, and we will say if AI is not the right answer.",
       placeholder: "e.g. Is AI actually going to help me write quotes, or am I wasting my time?",
       cta: "Ask the Hub",
       secondary: "Read the explainers",
@@ -212,26 +214,6 @@ const CONTENT: Record<
         "You have a light profile — just an email address. Adding what you are curious about tunes what you are shown.",
     },
   },
-};
-
-/** Section names for the sidebar, in the order the panels appear on the page. */
-const SECTIONS: Record<AudienceId, string[]> = {
-  business: ["Your matches", "Saved providers", "Recommended", "Your profile", "From the Hub"],
-  provider: [
-    "Your enquiries",
-    "Businesses you kept",
-    "Recommended",
-    "Your profile",
-    "From the Hub",
-  ],
-  education: [
-    "Placements and projects",
-    "Providers you kept",
-    "Recommended",
-    "Your profile",
-    "From the Hub",
-  ],
-  curious: ["Explainers for you", "Saved", "Recommended", "Your profile", "From the Hub"],
 };
 
 /** The Hub's writing. Sample content: the panels are built, the words are theirs. */
@@ -270,202 +252,205 @@ const NOTES = [
 
 export default function DashboardPage() {
   const [audience, setAudience] = useState<Audience | undefined>(undefined);
-  const [email, setEmail] = useState<string | null>(null);
-  const [open, setOpen] = useState(false);
+  const [rail, setRail] = useState<RailPanel[]>(["saved", "recommended", "profile"]);
+  const [chooserOpen, setChooserOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
-  // Read the journey details once the page is running in the browser.
+  // Read the journey details and the saved layout once the page is running.
   useEffect(() => {
     const draft = readDraft();
     setAudience(audienceById(draft.audience));
-    setEmail(draft.email ?? null);
+    setRail(readRail());
     setLoaded(true);
   }, []);
 
+  const updateRail = (next: RailPanel[]) => {
+    setRail(next);
+    writeRail(next);
+  };
+  const inRail = (id: RailPanel) => rail.includes(id);
+  const hasRail = rail.length > 0;
+
   const id: AudienceId = audience?.id ?? "business";
   const content = CONTENT[id];
-  const name = email ? email.split("@")[0] : "Your account";
   const awaitingReview = Boolean(audience?.needsReview);
 
-  return (
-    <div className="flex h-screen w-full flex-col overflow-hidden bg-[#f7eef4] md:flex-row">
-      <AppSidebar
-        open={open}
-        setOpen={setOpen}
-        sections={SECTIONS[id]}
-        name={name}
-        detail={audience?.label ?? "Account"}
-      />
+  /* Each panel is built once and placed in one column or the other, so moving it
+     cannot change how it looks. */
 
-      <main className="flex h-full flex-1 flex-col overflow-y-auto">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-plum/15 px-6 py-4">
-          <p className="text-sm text-ink/70">
-            {loaded && email ? `Signed in as ${email}` : "Your Hub account"}
-          </p>
-          <div className="flex items-center gap-2">
-            {awaitingReview ? (
-              <span className="rounded-full bg-yellow/70 px-3 py-1 text-xs font-semibold text-ink">
-                With the Hub for review
+  const matchesPanel = (
+    <section
+      id="matches"
+      aria-labelledby="matches-heading"
+      className={inRail("matches") ? "" : "mt-6"}
+    >
+      <div className="flex items-baseline justify-between gap-3">
+        <h1 id="matches-heading" className="text-lg font-semibold tracking-tight text-plum">
+          {content.lead}
+        </h1>
+        <span className="text-xs font-medium text-ink/60">Sample content</span>
+      </div>
+
+      <ul className="mt-4 flex flex-col gap-4">
+        {content.matches.map((m) => (
+          <li key={m.title} className="rounded-xl border border-plum/20 bg-white p-4 shadow-sm">
+            <div className="flex items-start justify-between gap-3">
+              <h2 className="text-base font-semibold text-ink">{m.title}</h2>
+              <span className="shrink-0 rounded-full bg-periwinkle/60 px-2.5 py-1 text-xs font-medium text-ink">
+                {m.when}
               </span>
-            ) : null}
-            <span className="rounded-full border border-plum/25 px-3 py-1 text-xs font-medium text-plum">
-              {audience?.label ?? "Account"}
-            </span>
-            <Link
-              href="/login"
-              className="rounded-full border border-plum/25 px-3 py-1 text-xs font-medium text-plum transition-colors hover:bg-plum hover:text-white"
-            >
-              Sign out
-            </Link>
-          </div>
-        </header>
-
-        <div className="grid flex-1 gap-6 p-6 xl:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="min-w-0">
-            {/* the main feature, centred, over the dot pattern */}
-            <MainFeature {...content.feature} />
-
-            {/* what has happened so far */}
-            <section id="matches" aria-labelledby="matches-heading" className="mt-6">
-              <div className="flex items-baseline justify-between gap-3">
-                <h1
-                  id="matches-heading"
-                  className="text-lg font-semibold tracking-tight text-plum"
-                >
-                  {content.lead}
-                </h1>
-                <span className="text-xs font-medium text-ink/60">Sample content</span>
-              </div>
-
-              {loaded && !audience ? (
-                <div className="mt-4">
-                  <Notice tone="info">
-                    No path has been chosen yet.{" "}
-                    <Link href="/choose" className="font-semibold text-plum underline">
-                      Choose one
-                    </Link>{" "}
-                    to see the dashboard that fits you.
-                  </Notice>
-                </div>
-              ) : null}
-
-              <ul className="mt-4 flex flex-col gap-4">
-                {content.matches.map((m) => (
-                  <li
-                    key={m.title}
-                    className="rounded-xl border border-plum/20 bg-white p-4 shadow-sm"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <h2 className="text-base font-semibold text-ink">{m.title}</h2>
-                      <span className="shrink-0 rounded-full bg-periwinkle/60 px-2.5 py-1 text-xs font-medium text-ink">
-                        {m.when}
-                      </span>
-                    </div>
-                    <p className="mt-2 text-sm text-ink/80">{m.summary}</p>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        className="rounded-lg border border-plum/30 px-3 py-1.5 text-sm font-medium text-plum transition-colors hover:bg-plum/10"
-                      >
-                        Open
-                      </button>
-                      {m.action ? (
-                        <button
-                          type="button"
-                          className="rounded-lg border border-plum/30 px-3 py-1.5 text-sm font-medium text-plum transition-colors hover:bg-plum/10"
-                        >
-                          {m.action}
-                        </button>
-                      ) : null}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-
-              {/* the empty state a brand-new account needs */}
-              {loaded ? (
-                <p className="mt-4 rounded-xl border border-dashed border-plum/30 p-4 text-sm text-ink/70">
-                  {content.empty}
-                </p>
-              ) : null}
-            </section>
-
-            {/* the blog and the other information, underneath */}
-            <BlogSection posts={POSTS} notes={NOTES} />
-          </div>
-
-          <aside className="flex min-w-0 flex-col gap-4">
-            <section
-              id="saved"
-              aria-labelledby="saved-heading"
-              className="rounded-xl border border-plum/20 bg-white p-4"
-            >
-              <h2 id="saved-heading" className="text-sm font-semibold text-ink">
-                {content.rail.savedTitle}
-              </h2>
-              <ul className="mt-3 flex flex-col gap-2">
-                {content.rail.saved.map((s) => (
-                  <li key={s.name} className="flex items-center gap-3">
-                    <span
-                      aria-hidden="true"
-                      className="h-9 w-9 shrink-0 rounded-lg bg-periwinkle/50"
-                    />
-                    <span className="truncate text-sm text-ink">
-                      {s.name} <span className="text-ink/60">— {s.place}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            <section
-              id="recommended"
-              aria-labelledby="rec-heading"
-              className="rounded-xl border border-dashed border-plum bg-white p-4"
-            >
-              <h2
-                id="rec-heading"
-                className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-plum"
-              >
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
-                AI recommended
-              </h2>
-              <p className="mt-3 text-sm font-semibold text-ink">
-                {content.rail.recommendation.label}
-              </p>
-              <p className="mt-1 flex items-start gap-2 text-sm text-ink/80">
-                <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-plum" aria-hidden="true" />
-                {content.rail.recommendation.title}
-              </p>
-              <p className="mt-2 text-sm text-ink/70">
-                <span className="font-semibold text-ink">Because</span>{" "}
-                {content.rail.recommendation.because}.
-              </p>
-            </section>
-
-            <section
-              id="profile"
-              aria-labelledby="profile-heading"
-              className="rounded-xl border border-plum/20 bg-white p-4"
-            >
-              <h2 id="profile-heading" className="text-sm font-semibold text-ink">
-                Your profile
-              </h2>
-              <p className="mt-2 text-sm text-ink/80">{content.rail.profilePrompt}</p>
-              {awaitingReview ? (
-                <p className="mt-2 text-sm text-ink/70">
-                  Your listing is with the Hub for review. You will be able to edit it and see the
-                  outcome here.
-                </p>
-              ) : null}
+            </div>
+            <p className="mt-2 text-sm text-ink/80">{m.summary}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
               <button
                 type="button"
-                className="mt-3 flex w-full items-center justify-center gap-1 rounded-lg border border-plum/30 px-3 py-2 text-sm font-medium text-plum transition-colors hover:bg-plum/10"
+                className="min-h-9 rounded-lg border border-plum/30 px-3 py-1.5 text-sm font-medium text-plum transition-colors hover:bg-plum/10"
               >
-                Add details
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                Open
               </button>
-            </section>
+              {m.action ? (
+                <button
+                  type="button"
+                  className="min-h-9 rounded-lg border border-plum/30 px-3 py-1.5 text-sm font-medium text-plum transition-colors hover:bg-plum/10"
+                >
+                  {m.action}
+                </button>
+              ) : null}
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      {/* the empty state a brand-new account needs */}
+      {loaded ? (
+        <p className="mt-4 rounded-xl border border-dashed border-plum/30 p-4 text-sm text-ink/70">
+          {content.empty}
+        </p>
+      ) : null}
+    </section>
+  );
+
+  const savedPanel = (
+    <section
+      id="saved"
+      aria-labelledby="saved-heading"
+      className="rounded-xl border border-plum/20 bg-white p-4"
+    >
+      <h2 id="saved-heading" className="text-sm font-semibold text-ink">
+        {content.rail.savedTitle}
+      </h2>
+      <ul className="mt-3 flex flex-col gap-2">
+        {content.rail.saved.map((s) => (
+          <li key={s.name} className="flex items-center gap-3">
+            <span aria-hidden="true" className="h-9 w-9 shrink-0 rounded-lg bg-periwinkle/50" />
+            <span className="truncate text-sm text-ink">
+              {s.name} <span className="text-ink/60">— {s.place}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+
+  const recommendedPanel = (
+    <section
+      id="recommended"
+      aria-labelledby="rec-heading"
+      className="rounded-xl border border-dashed border-plum bg-white p-4"
+    >
+      <h2
+        id="rec-heading"
+        className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-plum"
+      >
+        <Sparkles className="h-4 w-4" aria-hidden="true" />
+        AI recommended
+      </h2>
+      <p className="mt-3 text-sm font-semibold text-ink">{content.rail.recommendation.label}</p>
+      <p className="mt-1 flex items-start gap-2 text-sm text-ink/80">
+        <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-plum" aria-hidden="true" />
+        {content.rail.recommendation.title}
+      </p>
+      <p className="mt-2 text-sm text-ink/70">
+        <span className="font-semibold text-ink">Because</span> {content.rail.recommendation.because}.
+      </p>
+    </section>
+  );
+
+  const profilePanel = (
+    <section
+      id="profile"
+      aria-labelledby="profile-heading"
+      className="rounded-xl border border-plum/20 bg-white p-4"
+    >
+      <h2 id="profile-heading" className="text-sm font-semibold text-ink">
+        Your profile
+      </h2>
+      <p className="mt-2 text-sm text-ink/80">{content.rail.profilePrompt}</p>
+      {awaitingReview ? (
+        <p className="mt-2 text-sm text-ink/70">
+          Your listing is with the Hub for review. You will be able to edit it and see the outcome
+          here.
+        </p>
+      ) : null}
+      <Link
+        href="/dashboard/profile"
+        className="mt-3 flex min-h-10 w-full items-center justify-center gap-1 rounded-lg border border-plum/30 px-3 py-2 text-sm font-medium text-plum transition-colors hover:bg-plum/10"
+      >
+        Add details
+        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+      </Link>
+    </section>
+  );
+
+  return (
+    <DashboardShell activeHref="/dashboard">
+      {/* the trigger stays on the page whether or not the column is showing, so an
+          emptied column can always be got back */}
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        <RailChooserTrigger
+          open={chooserOpen}
+          onToggle={() => setChooserOpen((o) => !o)}
+        />
+      </div>
+
+      {chooserOpen ? (
+        <div className="mt-4">
+          <RailChooser value={rail} onChange={updateRail} />
+        </div>
+      ) : null}
+
+      {loaded && !audience ? (
+        <div className="mt-4">
+          <Notice tone="info">
+            No path has been chosen yet.{" "}
+            <Link href="/choose" className="font-semibold text-plum underline">
+              Choose one
+            </Link>{" "}
+            to see the dashboard that fits you.
+          </Notice>
+        </div>
+      ) : null}
+
+      <div
+        className={`mt-5 ${
+          hasRail ? "grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]" : "flex flex-col"
+        }`}
+      >
+        <div className="min-w-0">
+          <MainFeature {...content.feature} />
+          {!inRail("matches") ? matchesPanel : null}
+          {!inRail("blog") ? <BlogSection posts={POSTS} notes={NOTES} /> : null}
+        </div>
+
+        {hasRail ? (
+          <aside className="flex min-w-0 flex-col gap-4">
+            {inRail("matches") ? matchesPanel : null}
+            {inRail("saved") ? savedPanel : null}
+            {inRail("recommended") ? recommendedPanel : null}
+            {inRail("profile") ? profilePanel : null}
+            {inRail("blog") ? (
+              <BlogSection posts={POSTS} notes={NOTES} compact className="mt-0" />
+            ) : null}
 
             <p className="text-center text-sm text-ink/70">
               <Link href="/" className="font-semibold text-plum underline">
@@ -473,8 +458,8 @@ export default function DashboardPage() {
               </Link>
             </p>
           </aside>
-        </div>
-      </main>
-    </div>
+        ) : null}
+      </div>
+    </DashboardShell>
   );
 }
