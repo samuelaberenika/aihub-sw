@@ -9,17 +9,27 @@ import { Menu, X } from "lucide-react";
 /**
  * The dashboard sidebar.
  *
- * Wide on desktop, narrow on hover-in, and a full-screen panel on a phone. Three
- * things differ from the pattern this was built from, all of them deliberate:
+ * Wide on desktop, a narrow rail otherwise, and a full-screen panel on a phone.
  *
- * 1. It is driven by brand tokens (`bg-pink`, `text-plum`) rather than neutral
- *    greys, so it reads as the Hub rather than as a template.
- * 2. Every label is `aria-hidden` and the link carries its own `aria-label`. The
- *    animated label is removed from the layout when closed, so without this the
- *    link would have no accessible name at all in the collapsed state.
- * 3. The hover-to-open behaviour is kept, but it is no longer the only way in — a
- *    keyboard user gets the toggle button, and `prefers-reduced-motion` turns the
- *    width and label animations off entirely.
+ * The width and the labels are CSS transitions rather than scripted animations. A
+ * CSS transition can be interrupted halfway and retargeted, which is exactly what
+ * happens when somebody changes their mind about hovering; a scripted one either
+ * finishes or snaps. That is also why the rail feels deliberate rather than
+ * twitchy: opening waits a beat, so crossing the rail on the way somewhere else
+ * does nothing, and closing waits a little longer, so a wobble of the pointer does
+ * not shut it.
+ *
+ * Four things differ from the pattern this came from, all deliberate:
+ *
+ * 1. Brand tokens (`bg-pink`, `text-plum`) rather than neutral greys, so it reads
+ *    as the Hub rather than as a template.
+ * 2. Every link carries its own `aria-label` and the visible label is
+ *    `aria-hidden`. Without that, a narrow rail is a column of unlabelled icons to
+ *    a screen reader.
+ * 3. Hover is not the only way in: there is a keyboard toggle, Escape closes the
+ *    phone panel, and focus moves into it.
+ * 4. `prefers-reduced-motion` changes how it moves, never whether it works — the
+ *    rail still opens and closes, it just arrives instantly.
  */
 
 interface Links {
@@ -35,6 +45,14 @@ interface SidebarContextProps {
 }
 
 const SidebarContext = createContext<SidebarContextProps | undefined>(undefined);
+
+/**
+ * How long the pointer must rest on the rail before it opens, and how long it may
+ * wander off before it closes. Short enough to feel immediate, long enough that a
+ * pointer crossing the rail on its way across the page is ignored.
+ */
+const OPEN_DELAY_MS = 130;
+const CLOSE_DELAY_MS = 240;
 
 export const useSidebar = () => {
   const context = useContext(SidebarContext);
@@ -85,11 +103,11 @@ export const Sidebar = ({
   );
 };
 
-export const SidebarBody = (props: React.ComponentProps<typeof motion.div>) => {
+export const SidebarBody = (props: React.ComponentProps<"div">) => {
   return (
     <>
       <DesktopSidebar {...props} />
-      <MobileSidebar {...(props as React.ComponentProps<"div">)} />
+      <MobileSidebar {...props} />
     </>
   );
 };
@@ -98,29 +116,48 @@ export const DesktopSidebar = ({
   className,
   children,
   ...props
-}: React.ComponentProps<typeof motion.div>) => {
+}: React.ComponentProps<"div">) => {
   const { open, setOpen, animate } = useSidebar();
-  const reduceMotion = useReducedMotion();
-  // Reduced motion changes how it moves, never whether it works: the width still
-  // follows `open`, it just arrives instantly instead of animating.
-  const moves = animate && !reduceMotion;
+  const openTimer = useRef<number | undefined>(undefined);
+  const closeTimer = useRef<number | undefined>(undefined);
+
+  useEffect(
+    () => () => {
+      window.clearTimeout(openTimer.current);
+      window.clearTimeout(closeTimer.current);
+    },
+    [],
+  );
+
+  const enter = () => {
+    window.clearTimeout(closeTimer.current);
+    if (open) return;
+    openTimer.current = window.setTimeout(() => setOpen(true), OPEN_DELAY_MS);
+  };
+
+  const leave = () => {
+    window.clearTimeout(openTimer.current);
+    closeTimer.current = window.setTimeout(() => setOpen(false), CLOSE_DELAY_MS);
+  };
 
   return (
-    <motion.div
+    <div
       className={cn(
-        // w-[68px] is the pre-hydration default, so a collapsed sidebar cannot
-        // flash open with its labels showing before the motion values are applied
-        "hidden h-screen w-[68px] shrink-0 flex-col overflow-hidden border-r border-plum/15 bg-pink px-3 py-5 md:flex",
+        "hidden h-screen shrink-0 flex-col overflow-hidden border-r border-plum/15 bg-pink px-3 py-5 md:flex",
+        // width is the only property that moves on the rail itself
+        "transition-[width] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:duration-0",
+        animate ? "duration-[320ms]" : "duration-0",
+        open ? "w-[276px]" : "w-[68px]",
         className,
       )}
-      animate={{ width: open ? "276px" : "68px" }}
-      transition={moves ? { duration: 0.25, ease: "easeInOut" } : { duration: 0 }}
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      onMouseEnter={enter}
+      onMouseLeave={leave}
+      onFocus={enter}
+      onBlur={leave}
       {...props}
     >
       {children}
-    </motion.div>
+    </div>
   );
 };
 
@@ -130,6 +167,7 @@ export const MobileSidebar = ({
   ...props
 }: React.ComponentProps<"div">) => {
   const { open, setOpen } = useSidebar();
+  const reduceMotion = useReducedMotion();
   const panel = useRef<HTMLDivElement>(null);
 
   // Escape closes it, and focus moves into the panel so a keyboard user is not
@@ -155,12 +193,12 @@ export const MobileSidebar = ({
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-controls="mobile-nav"
-        className="rounded-md p-2 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
+        className="flex h-11 w-11 items-center justify-center rounded-md text-ink transition-colors hover:bg-plum/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
       >
         <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
         <Menu className="h-5 w-5" aria-hidden="true" />
       </button>
-      <AnimatePresence>
+      <AnimatePresence initial={false}>
         {open && (
           <motion.div
             id="mobile-nav"
@@ -172,7 +210,7 @@ export const MobileSidebar = ({
             initial={{ x: "-100%", opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: "-100%", opacity: 0 }}
-            transition={{ duration: 0.3, ease: "easeInOut" }}
+            transition={{ duration: reduceMotion ? 0 : 0.3, ease: [0.2, 0, 0, 1] }}
             className={cn(
               "fixed inset-0 z-[100] flex h-full w-full flex-col justify-between bg-pink p-8",
               className,
@@ -181,7 +219,7 @@ export const MobileSidebar = ({
             <button
               type="button"
               onClick={() => setOpen(!open)}
-              className="absolute right-8 top-8 rounded-md p-2 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
+              className="absolute right-6 top-6 flex h-11 w-11 items-center justify-center rounded-md text-ink transition-colors hover:bg-plum/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
             >
               <span className="sr-only">Close menu</span>
               <X className="h-5 w-5" aria-hidden="true" />
@@ -205,19 +243,17 @@ export const SidebarLink = ({
   active?: boolean;
   // href comes from `link`, so it must not also be a required prop here
 } & Omit<LinkProps, "href">) => {
-  const { open, animate } = useSidebar();
-  const reduceMotion = useReducedMotion();
-  const moves = animate && !reduceMotion;
+  const { open } = useSidebar();
 
   return (
     <Link
       href={link.href}
-      // the label below is decorative: this is the link's only accessible name,
-      // and it stays correct when the sidebar is collapsed
+      // the visible label is decorative and hidden from assistive tech: this is the
+      // link's only accessible name, and it stays correct when the rail is narrow
       aria-label={link.label}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group/link flex items-center justify-start gap-3 rounded-lg py-2.5 transition-colors duration-150",
+        "group/link flex min-h-10 items-center justify-start gap-3 rounded-lg py-2.5 transition-colors duration-150",
         active ? "bg-plum text-white" : "text-ink hover:bg-plum/10",
         className,
       )}
@@ -226,18 +262,19 @@ export const SidebarLink = ({
       <span className="flex h-5 w-5 shrink-0 items-center justify-center" aria-hidden="true">
         {link.icon}
       </span>
-      <motion.span
+      <span
         aria-hidden="true"
-        animate={{ display: open ? "inline-block" : "none", opacity: open ? 1 : 0 }}
-        transition={moves ? { duration: 0.15 } : { duration: 0 }}
         className={cn(
-          // hidden is the pre-hydration default, matching the collapsed sidebar
-          "m-0 hidden whitespace-pre p-0 text-sm font-medium transition duration-150",
+          // opacity and a small slide, both interruptible; the rail clips the label
+          // when narrow, so it can never spill past the edge
+          "pointer-events-none whitespace-pre text-sm font-medium",
+          "transition-[opacity,translate] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:duration-0",
+          open ? "translate-x-0 opacity-100" : "-translate-x-1 opacity-0",
           active && "text-white",
         )}
       >
         {link.label}
-      </motion.span>
+      </span>
     </Link>
   );
 };
