@@ -1,0 +1,149 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import {
+  Bookmark,
+  FileText,
+  Globe,
+  LayoutDashboard,
+  LogOut,
+  Sparkles,
+  UserCog,
+  Users,
+} from "lucide-react";
+import { Sidebar, SidebarBody, SidebarLink } from "@/components/ui/sidebar";
+import { cn } from "@/lib/utils";
+
+/**
+ * The dashboard's navigation.
+ *
+ * The section names are the same words the wireframes use for the panels on the
+ * page, so the menu and the page agree with each other. The last two entries lead
+ * off the dashboard — back to the public site, and out of the account.
+ *
+ * Everything links to something that exists: the dashboard's own sections are
+ * anchors, and the two that leave point at real routes. A prototype with dead menu
+ * links teaches a reviewer the wrong thing about the build.
+ */
+export type NavItem = { label: string; href: string; icon: React.ReactNode };
+
+export function navItems(sections: string[]): NavItem[] {
+  const icons = [LayoutDashboard, Users, Bookmark, Sparkles, UserCog, FileText];
+  const hrefs = [
+    "/dashboard",
+    "#matches",
+    "#saved",
+    "#recommended",
+    "#profile",
+    "#blog-heading",
+  ];
+
+  return [
+    { label: "Overview", href: hrefs[0], icon: <LayoutDashboard className="h-5 w-5" /> },
+    ...sections.map((label, i) => ({
+      label,
+      href: hrefs[i + 1],
+      icon: (() => {
+        const Icon = icons[i + 1] ?? Users;
+        return <Icon className="h-5 w-5" />;
+      })(),
+    })),
+    { label: "Back to the site", href: "/", icon: <Globe className="h-5 w-5" /> },
+    { label: "Sign out", href: "/login", icon: <LogOut className="h-5 w-5" /> },
+  ];
+}
+
+/** The mark on its own, for the collapsed rail. */
+export const LogoIcon = () => (
+  <Link
+    href="/"
+    aria-label="AI Hub South West home"
+    className="relative z-20 flex shrink-0 items-center py-1"
+  >
+    <Image src="/aihub-sw-icon.svg" alt="" width={36} height={36} unoptimized />
+  </Link>
+);
+
+/** Mark and wordmark together, for the open sidebar. */
+export const Logo = () => (
+  <Link
+    href="/"
+    aria-label="AI Hub South West home"
+    className="relative z-20 flex items-center gap-3 py-1"
+  >
+    <Image src="/aihub-sw-icon.svg" alt="" width={36} height={36} unoptimized />
+    <motion.span
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="whitespace-pre text-sm font-semibold tracking-tight text-plum"
+    >
+      AI Hub South West
+    </motion.span>
+  </Link>
+);
+
+export function AppSidebar({
+  open,
+  setOpen,
+  sections,
+  name,
+  detail,
+  activeHref = "/dashboard",
+}: {
+  open: boolean;
+  setOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  sections: string[];
+  name: string;
+  detail: string;
+  activeHref?: string;
+}) {
+  const links = navItems(sections);
+
+  return (
+    <Sidebar open={open} setOpen={setOpen}>
+      <SidebarBody className="justify-between gap-8">
+        <div className="flex flex-1 flex-col overflow-y-auto overflow-x-hidden">
+          <div className="px-1.5">{open ? <Logo /> : <LogoIcon />}</div>
+          <nav aria-label="Dashboard sections" className="mt-8">
+            <ul className="flex flex-col gap-1">
+              {links.map((link) => (
+                <li key={link.label}>
+                  <SidebarLink
+                    link={link}
+                    active={link.href === activeHref}
+                    className="px-2.5"
+                  />
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+        {/* who is signed in: the account's own name and the thing that makes them
+            who they are, so the page can never be mistaken for somebody else's */}
+        <div className="border-t border-plum/15 pt-3">
+          <div
+            className={cn(
+              "flex items-center gap-3 px-2.5 py-2",
+              !open && "justify-center px-0",
+            )}
+          >
+            <span
+              aria-hidden="true"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-plum text-sm font-semibold text-white"
+            >
+              {name.slice(0, 1).toUpperCase()}
+            </span>
+            {open && (
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-medium text-ink">{name}</span>
+                <span className="block truncate text-xs text-ink/60">{detail}</span>
+              </span>
+            )}
+          </div>
+        </div>
+      </SidebarBody>
+    </Sidebar>
+  );
+}
