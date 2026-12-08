@@ -11,18 +11,24 @@ import { Menu, X } from "lucide-react";
  *
  * Wide on desktop, a narrow rail otherwise, and a full-screen panel on a phone.
  *
- * The width and the labels are CSS transitions rather than scripted animations. A
- * CSS transition can be interrupted halfway and retargeted, which is exactly what
- * happens when somebody changes their mind about hovering; a scripted one either
- * finishes or snaps. That is also why the rail feels deliberate rather than
- * twitchy: opening waits a beat, so crossing the rail on the way somewhere else
- * does nothing, and closing waits a little longer, so a wobble of the pointer does
- * not shut it.
+ * The rail is a fixed 68px column and the panel inside it is absolutely positioned
+ * and grows on top of the page. That is the whole trick, and it is what changed
+ * here: while the panel itself was the flex child, opening it pushed the page
+ * sideways, so every paragraph re-wrapped and every card re-measured on each frame.
+ * No width animation looks smooth when the page is being reflowed underneath it.
+ * Floating the panel over the page means the only thing that moves is the thing
+ * being looked at.
  *
- * Four things differ from the pattern this came from, all deliberate:
+ * The width, the shadow and the labels all run the same curve, and the curve
+ * spends its effort at the end: the panel sets off briskly and settles, rather
+ * than shooting out and stopping dead. A CSS transition is used rather than a
+ * scripted animation because it can be interrupted halfway and retargeted, which
+ * is exactly what happens when somebody changes their mind about hovering.
  *
- * 1. Brand tokens (`bg-pink`, `text-plum`) rather than neutral greys, so it reads
- *    as the Hub rather than as a template.
+ * The rest is deliberate:
+ *
+ * 1. Theme tokens (`bg-rail`, `text-plum`) rather than neutral greys, so it reads
+ *    as the Hub in light and as graphite in dark without a `dark:` class here.
  * 2. Every link carries its own `aria-label` and the visible label is
  *    `aria-hidden`. Without that, a narrow rail is a column of unlabelled icons to
  *    a screen reader.
@@ -52,7 +58,14 @@ const SidebarContext = createContext<SidebarContextProps | undefined>(undefined)
  * pointer crossing the rail on its way across the page is ignored.
  */
 const OPEN_DELAY_MS = 130;
-const CLOSE_DELAY_MS = 240;
+const CLOSE_DELAY_MS = 260;
+
+/** One curve and one duration for everything the rail moves, so they cannot drift. */
+const EASE = "cubic-bezier(0.32,0.72,0,1)";
+const SLIDE = `transition-[width,box-shadow] duration-[420ms] ease-[${EASE}] motion-reduce:duration-0`;
+
+const RAIL_WIDTH = 68;
+const PANEL_WIDTH = 276;
 
 export const useSidebar = () => {
   const context = useContext(SidebarContext);
@@ -141,22 +154,24 @@ export const DesktopSidebar = ({
   };
 
   return (
-    <div
-      className={cn(
-        "hidden h-screen shrink-0 flex-col overflow-hidden border-r border-plum/15 bg-pink px-3 py-5 md:flex",
-        // width is the only property that moves on the rail itself
-        "transition-[width] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:duration-0",
-        animate ? "duration-[320ms]" : "duration-0",
-        open ? "w-[276px]" : "w-[68px]",
-        className,
-      )}
-      onMouseEnter={enter}
-      onMouseLeave={leave}
-      onFocus={enter}
-      onBlur={leave}
-      {...props}
-    >
-      {children}
+    // the reserved column: it never changes width, so nothing beside it moves
+    <div className="relative hidden shrink-0 md:block" style={{ width: RAIL_WIDTH }}>
+      <div
+        className={cn(
+          "absolute inset-y-0 left-0 z-30 flex flex-col overflow-hidden border-r border-plum/15 bg-rail px-3 py-5",
+          animate ? SLIDE : "transition-none",
+          open ? "shadow-[0_20px_60px_-15px_rgba(0,0,0,0.35)]" : "shadow-none",
+          className,
+        )}
+        style={{ width: open ? PANEL_WIDTH : RAIL_WIDTH }}
+        onMouseEnter={enter}
+        onMouseLeave={leave}
+        onFocus={enter}
+        onBlur={leave}
+        {...props}
+      >
+        {children}
+      </div>
     </div>
   );
 };
@@ -184,7 +199,7 @@ export const MobileSidebar = ({
 
   return (
     <div
-      className={cn("flex w-full items-center justify-between bg-pink px-4 py-3 md:hidden")}
+      className={cn("flex w-full items-center justify-between bg-rail px-4 py-3 md:hidden")}
       {...props}
     >
       <span className="text-sm font-semibold tracking-tight text-plum">AI Hub South West</span>
@@ -210,9 +225,9 @@ export const MobileSidebar = ({
             initial={{ x: "-100%", opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: "-100%", opacity: 0 }}
-            transition={{ duration: reduceMotion ? 0 : 0.3, ease: [0.2, 0, 0, 1] }}
+            transition={{ duration: reduceMotion ? 0 : 0.34, ease: [0.32, 0.72, 0, 1] }}
             className={cn(
-              "fixed inset-0 z-[100] flex h-full w-full flex-col justify-between bg-pink p-8",
+              "fixed inset-0 z-[100] flex h-full w-full flex-col justify-between bg-rail p-8",
               className,
             )}
           >
@@ -253,8 +268,8 @@ export const SidebarLink = ({
       aria-label={link.label}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group/link flex min-h-10 items-center justify-start gap-3 rounded-lg py-2.5 transition-colors duration-150",
-        active ? "bg-plum text-white" : "text-ink hover:bg-plum/10",
+        "group/link flex min-h-10 items-center justify-start gap-3 rounded-lg py-2.5 transition-colors duration-200",
+        active ? "bg-action text-white" : "text-ink hover:bg-plum/10",
         className,
       )}
       {...props}
@@ -265,11 +280,14 @@ export const SidebarLink = ({
       <span
         aria-hidden="true"
         className={cn(
-          // opacity and a small slide, both interruptible; the rail clips the label
-          // when narrow, so it can never spill past the edge
+          // opacity and a small slide, both interruptible. Held back very slightly
+          // when opening so the words arrive once the panel has begun to widen, and
+          // released at once when closing so they are never seen clipped on the rail
           "pointer-events-none whitespace-pre text-sm font-medium",
-          "transition-[opacity,translate] duration-200 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:duration-0",
-          open ? "translate-x-0 opacity-100" : "-translate-x-1 opacity-0",
+          `transition-[opacity,translate] ease-[${EASE}] motion-reduce:duration-0`,
+          open
+            ? "translate-x-0 opacity-100 duration-[300ms] delay-[90ms]"
+            : "-translate-x-1 opacity-0 duration-[140ms] delay-0",
           active && "text-white",
         )}
       >
