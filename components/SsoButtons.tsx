@@ -31,7 +31,7 @@ export default function SsoButtons() {
           key={provider.id}
           type="button"
           onClick={() => setPressed(provider.short)}
-          className="flex w-full items-center justify-center gap-2.5 rounded-lg border-2 border-ink/20 bg-white px-4 py-3 font-medium text-ink hover:border-plum"
+          className="flex w-full items-center justify-center gap-2.5 rounded-lg border-2 border-ink/20 bg-card px-4 py-3 font-medium text-ink hover:border-plum"
         >
           {provider.mark}
           {provider.label}

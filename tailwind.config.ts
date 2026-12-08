@@ -3,23 +3,34 @@ import type { Config } from "tailwindcss";
 /**
  * Tailwind configuration.
  *
- * The colour names below mirror the palette in the AI Hub South West brand sheet,
- * so pages refer to `plum` or `periwinkle` rather than raw hex values. Changing a
- * brand colour means changing it here once, not in every component.
+ * The colour names mirror the AI Hub South West brand sheet, so pages say `plum`
+ * or `periwinkle` rather than a hex value. Each one is a token declared in
+ * globals.css, which is what lets the whole interface switch between the light
+ * palette and the graphite one without a single `dark:` class in a component.
+ *
+ * Three of them name a surface rather than a brand colour: `page` (the ground),
+ * `card` (anything sitting on it) and `rail` (the sidebar). `action` is the plum
+ * used for filled buttons, kept separate from `plum` so the two can part company
+ * on a dark page.
  */
 const config: Config = {
+  darkMode: "class",
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        ink: "#212120",
-        plum: "#631549",
-        teal: "#225652",
-        yellow: "#EFE52E",
-        coral: "#FF634A",
-        pink: "#E8CAE0",
-        periwinkle: "#C1C8E6",
-        sand: "#DDC8BC",
+        ink: "rgb(var(--ink) / <alpha-value>)",
+        plum: "rgb(var(--plum) / <alpha-value>)",
+        action: "rgb(var(--action) / <alpha-value>)",
+        page: "rgb(var(--page) / <alpha-value>)",
+        card: "rgb(var(--card) / <alpha-value>)",
+        rail: "rgb(var(--rail) / <alpha-value>)",
+        teal: "rgb(var(--teal) / <alpha-value>)",
+        yellow: "rgb(var(--yellow) / <alpha-value>)",
+        coral: "rgb(var(--coral) / <alpha-value>)",
+        pink: "rgb(var(--pink) / <alpha-value>)",
+        periwinkle: "rgb(var(--periwinkle) / <alpha-value>)",
+        sand: "rgb(var(--sand) / <alpha-value>)",
       },
       fontFamily: {
         sans: ["var(--font-dm-sans)", "system-ui", "sans-serif"],

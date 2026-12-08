@@ -1,0 +1,107 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Moon, Sun } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+/**
+ * Light or dark.
+ *
+ * The choice is written to this browser and applied as a `dark` class on the
+ * document element. Nothing is stored on a server, because there is no account
+ * store yet, and the theme is a preference rather than part of the profile.
+ *
+ * The first paint is handled by a small inline script in the root layout, so a
+ * dark-mode reader never sees a white flash before this component mounts. This
+ * component reads the same value back for its own state.
+ */
+export const THEME_KEY = "aihub.theme";
+export type Theme = "light" | "dark";
+
+export function currentTheme(): Theme {
+  if (typeof document === "undefined") return "light";
+  return document.documentElement.classList.contains("dark") ? "dark" : "light";
+}
+
+export function applyTheme(theme: Theme) {
+  document.documentElement.classList.toggle("dark", theme === "dark");
+  try {
+    window.localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // private browsing can refuse to write; the class is still applied
+  }
+}
+
+export function ThemeToggle({ compact = false }: { compact?: boolean }) {
+  const [theme, setTheme] = useState<Theme>("light");
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    setTheme(currentTheme());
+    setReady(true);
+  }, []);
+
+  const flip = () => {
+    const next: Theme = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    applyTheme(next);
+  };
+
+  const isDark = theme === "dark";
+  const label = isDark ? "Switch to light mode" : "Switch to dark mode";
+
+  if (compact) {
+    return (
+      <button
+        type="button"
+        onClick={flip}
+        aria-label={label}
+        title={label}
+        // hidden until the real value is known, so it never renders the wrong icon
+        className={cn(
+          "flex h-10 w-10 items-center justify-center rounded-lg text-ink transition-colors hover:bg-plum/10",
+          !ready && "invisible",
+        )}
+      >
+        {isDark ? (
+          <Sun className="h-5 w-5" aria-hidden="true" />
+        ) : (
+          <Moon className="h-5 w-5" aria-hidden="true" />
+        )}
+      </button>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={flip}
+      role="switch"
+      aria-checked={isDark}
+      aria-label={label}
+      className={cn(
+        "flex min-h-10 w-full items-center gap-3 rounded-lg px-2 py-2 text-sm font-medium text-ink transition-colors hover:bg-plum/10",
+        !ready && "invisible",
+      )}
+    >
+      <span className="flex h-5 w-5 shrink-0 items-center justify-center" aria-hidden="true">
+        {isDark ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+      </span>
+      <span className="whitespace-pre">Dark mode</span>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "ml-auto flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200",
+          isDark ? "bg-action" : "bg-plum/20",
+        )}
+      >
+        <span
+          className={cn(
+            "h-4 w-4 rounded-full bg-card shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:duration-0",
+            isDark ? "translate-x-4" : "translate-x-0",
+          )}
+        />
+      </span>
+    </button>
+  );
+}

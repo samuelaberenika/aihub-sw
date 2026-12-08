@@ -39,7 +39,7 @@ export function Avatar({
       style={style}
       className={
         className ??
-        "flex shrink-0 items-center justify-center rounded-full bg-plum text-sm font-semibold text-white"
+        "flex shrink-0 items-center justify-center rounded-full bg-action text-sm font-semibold text-white"
       }
     >
       {name.slice(0, 1).toUpperCase()}

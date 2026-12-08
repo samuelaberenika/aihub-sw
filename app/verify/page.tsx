@@ -53,7 +53,7 @@ export default function VerifyPage() {
       <button
         type="button"
         onClick={() => router.push("/choose")}
-        className="w-full rounded-lg bg-plum px-4 py-3 font-semibold text-white hover:bg-plum/90"
+        className="w-full rounded-lg bg-action px-4 py-3 font-semibold text-white hover:bg-action/90"
       >
         I have confirmed my email
       </button>
@@ -61,7 +61,7 @@ export default function VerifyPage() {
       <button
         type="button"
         onClick={() => setResent(true)}
-        className="mt-3 w-full rounded-lg border-2 border-ink/20 bg-white px-4 py-3 font-medium text-ink hover:border-plum"
+        className="mt-3 w-full rounded-lg border-2 border-ink/20 bg-card px-4 py-3 font-medium text-ink hover:border-plum"
       >
         Send the link again
       </button>

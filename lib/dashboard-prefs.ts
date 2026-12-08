@@ -157,22 +157,88 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 /**
- * Turn a picture by some degrees and hand back a new source to work from.
+ * Everything the cropper can do to a picture before it is cut down.
  *
- * Rotation is baked into a fresh canvas rather than applied to the picture on
- * screen, because the crop that comes out at the end is an upright rectangle of the
- * picture's own pixels. If the element were merely rotated with a CSS transform, the
- * rectangle under the circle would be a rotated one, and `drawImage` cannot take
- * that. Baking it also means the cropper's arithmetic never has to know about
- * angles.
- *
- * The working copy is capped at 1600px on its long side. An avatar is 256px, so
- * nothing is lost, and turning a phone photograph at full size on every nudge of the
- * slider would be felt.
+ * These are applied in one pass onto a canvas rather than as CSS on the element on
+ * screen, for the same reason the rotation was: the crop that comes out at the end
+ * is an upright rectangle of the picture's own pixels, so the effects have to be
+ * real pixels by the time the rectangle is worked out. Doing it this way also means
+ * the person sees the effect and the result is the same thing, not two things that
+ * have to be kept in step.
  */
-export async function rotateToDataUrl(src: string, degrees: number, maxSide = 1600): Promise<string> {
+export type FilterId = "none" | "mono" | "sepia" | "warm" | "cool" | "vivid" | "faded";
+
+export type PictureOps = {
+  rotation: number;
+  flipH: boolean;
+  flipV: boolean;
+  filter: FilterId;
+  /** -50 to 50, where 0 leaves the picture alone */
+  brightness: number;
+  /** -50 to 50, where 0 leaves the picture alone */
+  contrast: number;
+};
+
+export const DEFAULT_OPS: PictureOps = {
+  rotation: 0,
+  flipH: false,
+  flipV: false,
+  filter: "none",
+  brightness: 0,
+  contrast: 0,
+};
+
+export const FILTERS: { id: FilterId; label: string; css: string }[] = [
+  { id: "none", label: "None", css: "" },
+  { id: "mono", label: "Black and white", css: "grayscale(1)" },
+  { id: "sepia", label: "Sepia", css: "sepia(0.75)" },
+  { id: "warm", label: "Warm", css: "saturate(1.15) sepia(0.18) hue-rotate(-8deg)" },
+  { id: "cool", label: "Cool", css: "saturate(1.05) hue-rotate(14deg)" },
+  { id: "vivid", label: "Vivid", css: "saturate(1.5) contrast(1.08)" },
+  { id: "faded", label: "Faded", css: "saturate(0.72) contrast(0.9) brightness(1.06)" },
+];
+
+/** The filter string for the chosen look, with brightness and contrast folded in. */
+export function filterCss(ops: PictureOps): string {
+  const parts: string[] = [];
+  const preset = FILTERS.find((f) => f.id === ops.filter)?.css;
+  if (preset) parts.push(preset);
+  if (ops.brightness !== 0) parts.push(`brightness(${(100 + ops.brightness) / 100})`);
+  if (ops.contrast !== 0) parts.push(`contrast(${(100 + ops.contrast) / 100})`);
+  return parts.join(" ");
+}
+
+/** True when nothing has been changed, so the interface can leave the reset alone. */
+export function isUntouched(ops: PictureOps): boolean {
+  return (
+    ops.rotation === 0 &&
+    !ops.flipH &&
+    !ops.flipV &&
+    ops.filter === "none" &&
+    ops.brightness === 0 &&
+    ops.contrast === 0
+  );
+}
+
+/**
+ * Draw the picture with every chosen effect applied, and hand back a source the
+ * cropper can work from.
+ *
+ * The working copy is capped at 1600px on its long side: an avatar is 256px, so
+ * nothing is lost, and re-drawing a phone photograph at full size on every nudge of
+ * a slider would be felt on a laptop, never mind a phone.
+ *
+ * `ctx.filter` does the colour work. It is supported in every current browser, and
+ * where it is not the picture simply comes through untouched — a picture that is not
+ * filtered is a mild disappointment, whereas a picture that fails to load is a bug.
+ */
+export async function renderPicture(
+  src: string,
+  ops: PictureOps,
+  maxSide = 1600,
+): Promise<string> {
   const image = await loadImage(src);
-  const rad = (degrees * Math.PI) / 180;
+  const rad = (ops.rotation * Math.PI) / 180;
   const cos = Math.abs(Math.cos(rad));
   const sin = Math.abs(Math.sin(rad));
 
@@ -188,9 +254,14 @@ export async function rotateToDataUrl(src: string, degrees: number, maxSide = 16
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("no 2d context");
 
+  ctx.save();
   ctx.translate(outW / 2, outH / 2);
   ctx.rotate(rad);
+  ctx.scale(ops.flipH ? -1 : 1, ops.flipV ? -1 : 1);
+  const filter = filterCss(ops);
+  if (filter) ctx.filter = filter;
   ctx.drawImage(image, -w / 2, -h / 2, w, h);
+  ctx.restore();
 
   return canvas.toDataURL("image/jpeg", 0.92);
 }

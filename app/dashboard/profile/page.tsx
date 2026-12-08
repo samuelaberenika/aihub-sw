@@ -95,7 +95,7 @@ export default function ProfilePage() {
   };
 
   const field =
-    "mt-1.5 w-full rounded-lg border border-plum/25 bg-white px-3 py-2 text-sm text-ink placeholder:text-ink/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum";
+    "mt-1.5 w-full rounded-lg border border-plum/25 bg-card px-3 py-2 text-sm text-ink placeholder:text-ink/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum";
 
   return (
     <DashboardShell activeHref="/dashboard/profile">
@@ -112,7 +112,7 @@ export default function ProfilePage() {
         {/* the picture */}
         <section
           aria-labelledby="picture-heading"
-          className="rounded-xl border border-plum/20 bg-white p-5"
+          className="rounded-xl border border-plum/20 bg-card p-5"
         >
           <h2 id="picture-heading" className="text-sm font-semibold text-ink">
             Your picture
@@ -125,7 +125,7 @@ export default function ProfilePage() {
               className={
                 avatar
                   ? "h-28 w-28 rounded-full object-cover outline outline-1 -outline-offset-1 outline-black/10"
-                  : "flex h-28 w-28 items-center justify-center rounded-full bg-plum text-3xl font-semibold text-white"
+                  : "flex h-28 w-28 items-center justify-center rounded-full bg-action text-3xl font-semibold text-white"
               }
             />
             <input
@@ -151,7 +151,7 @@ export default function ProfilePage() {
                 <div className="flex w-full flex-col gap-2">
                   <label
                     htmlFor="picture"
-                    className="flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-plum px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-plum/90 active:scale-[0.96] motion-reduce:transition-none"
+                    className="flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-action px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-action/90 active:scale-[0.96] motion-reduce:transition-none"
                   >
                     <ImagePlus className="h-4 w-4" aria-hidden="true" />
                     {avatar ? "Choose a different picture" : "Choose a picture"}
@@ -184,7 +184,7 @@ export default function ProfilePage() {
         {/* the details */}
         <section
           aria-labelledby="details-heading"
-          className="rounded-xl border border-plum/20 bg-white p-5"
+          className="rounded-xl border border-plum/20 bg-card p-5"
         >
           <h2 id="details-heading" className="text-sm font-semibold text-ink">
             Your details
@@ -279,7 +279,7 @@ export default function ProfilePage() {
             <button
               type="button"
               onClick={save}
-              className="min-h-10 rounded-lg bg-plum px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-plum/90 active:scale-[0.96] motion-reduce:transition-none"
+              className="min-h-10 rounded-lg bg-action px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-action/90 active:scale-[0.96] motion-reduce:transition-none"
             >
               Save changes
             </button>

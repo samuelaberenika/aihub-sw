@@ -24,13 +24,13 @@ export default function HomePage() {
       <div className="mt-7 space-y-3">
         <Link
           href="/signup"
-          className="block rounded-lg bg-plum px-4 py-3 text-center font-semibold text-white hover:bg-plum/90"
+          className="block rounded-lg bg-action px-4 py-3 text-center font-semibold text-white hover:bg-action/90"
         >
           Create an account
         </Link>
         <Link
           href="/login"
-          className="block rounded-lg border-2 border-plum px-4 py-3 text-center font-semibold text-plum hover:bg-white"
+          className="block rounded-lg border-2 border-plum px-4 py-3 text-center font-semibold text-plum hover:bg-card"
         >
           Log in
         </Link>

@@ -293,7 +293,7 @@ export default function DashboardPage() {
 
       <ul className="mt-4 flex flex-col gap-4">
         {content.matches.map((m) => (
-          <li key={m.title} className="rounded-xl border border-plum/20 bg-white p-4 shadow-sm">
+          <li key={m.title} className="rounded-xl border border-plum/20 bg-card p-4 shadow-sm">
             <div className="flex items-start justify-between gap-3">
               <h2 className="text-base font-semibold text-ink">{m.title}</h2>
               <span className="shrink-0 rounded-full bg-periwinkle/60 px-2.5 py-1 text-xs font-medium text-ink">
@@ -334,7 +334,7 @@ export default function DashboardPage() {
     <section
       id="saved"
       aria-labelledby="saved-heading"
-      className="rounded-xl border border-plum/20 bg-white p-4"
+      className="rounded-xl border border-plum/20 bg-card p-4"
     >
       <h2 id="saved-heading" className="text-sm font-semibold text-ink">
         {content.rail.savedTitle}
@@ -356,7 +356,7 @@ export default function DashboardPage() {
     <section
       id="recommended"
       aria-labelledby="rec-heading"
-      className="rounded-xl border border-dashed border-plum bg-white p-4"
+      className="rounded-xl border border-dashed border-plum bg-card p-4"
     >
       <h2
         id="rec-heading"
@@ -380,7 +380,7 @@ export default function DashboardPage() {
     <section
       id="profile"
       aria-labelledby="profile-heading"
-      className="rounded-xl border border-plum/20 bg-white p-4"
+      className="rounded-xl border border-plum/20 bg-card p-4"
     >
       <h2 id="profile-heading" className="text-sm font-semibold text-ink">
         Your profile

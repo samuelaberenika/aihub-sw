@@ -44,7 +44,7 @@ export function BlogSection({
 
       <ul className={`mt-4 grid gap-4 ${compact ? "grid-cols-1" : "sm:grid-cols-2"}`}>
         {posts.map((p) => (
-          <li key={p.title} className="rounded-xl border border-plum/20 bg-white p-4">
+          <li key={p.title} className="rounded-xl border border-plum/20 bg-card p-4">
             <div className="flex items-center gap-2 text-xs text-ink/60">
               <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{p.date}</span>

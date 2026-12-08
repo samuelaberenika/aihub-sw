@@ -107,7 +107,7 @@ export default function MessagesPage() {
   };
 
   const field =
-    "mt-1.5 w-full rounded-lg border border-plum/25 bg-white px-3 py-2 text-sm text-ink placeholder:text-ink/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum";
+    "mt-1.5 w-full rounded-lg border border-plum/25 bg-card px-3 py-2 text-sm text-ink placeholder:text-ink/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum";
 
   return (
     <DashboardShell activeHref="/dashboard/messages">
@@ -122,7 +122,7 @@ export default function MessagesPage() {
         {/* compose */}
         <section
           aria-labelledby="compose-heading"
-          className="rounded-xl border border-plum/20 bg-white p-5"
+          className="rounded-xl border border-plum/20 bg-card p-5"
         >
           <h2 id="compose-heading" className="text-sm font-semibold text-ink">
             New message
@@ -228,7 +228,7 @@ export default function MessagesPage() {
             <button
               type="button"
               onClick={send}
-              className="flex min-h-10 items-center gap-2 rounded-lg bg-plum px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-plum/90 active:scale-[0.96] motion-reduce:transition-none"
+              className="flex min-h-10 items-center gap-2 rounded-lg bg-action px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-action/90 active:scale-[0.96] motion-reduce:transition-none"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
               Send message
@@ -252,7 +252,7 @@ export default function MessagesPage() {
         <aside className="flex flex-col gap-4">
           <section
             aria-labelledby="people-heading"
-            className="rounded-xl border border-plum/20 bg-white p-5"
+            className="rounded-xl border border-plum/20 bg-card p-5"
           >
             <h2 id="people-heading" className="text-sm font-semibold text-ink">
               People you can message
@@ -279,7 +279,7 @@ export default function MessagesPage() {
 
           <section
             aria-labelledby="threads-heading"
-            className="rounded-xl border border-plum/20 bg-white p-5"
+            className="rounded-xl border border-plum/20 bg-card p-5"
           >
             <h2 id="threads-heading" className="text-sm font-semibold text-ink">
               Conversations

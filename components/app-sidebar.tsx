@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Sidebar, SidebarBody, SidebarLink } from "@/components/ui/sidebar";
 import { Avatar } from "@/components/avatar";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 
 /**
@@ -22,13 +23,17 @@ import { cn } from "@/lib/utils";
  *
  * The section names are the same words the wireframes use for the panels on the
  * page, so the menu and the page agree with each other. Then the two account pages
- * — messages, and customising the profile — and finally the two entries that lead
- * off the dashboard: back to the public site, and out of the account.
+ * — messages, and customising the profile — and finally the way out of the account.
  *
  * Everything links to something that exists: the dashboard's own sections are
- * anchors on the overview, the account pages are real routes, and the two that
- * leave point at real routes too. A prototype with dead menu links teaches a
- * reviewer the wrong thing about the build.
+ * anchors on the overview, the account pages are real routes, and sign-out points at
+ * a real route too. A prototype with dead menu links teaches a reviewer the wrong
+ * thing about the build.
+ *
+ * The artwork needs a word on the theme. The Hub's lock-up is black ink, which
+ * disappears against a graphite rail, so it is inverted in dark mode; the mark is
+ * brand plum, which is too dark to read there, so it is lifted. Neither is redrawn —
+ * the client's artwork is the client's artwork.
  */
 export type NavItem = { label: string; href: string; icon: React.ReactNode };
 
@@ -74,7 +79,14 @@ export const LogoIcon = () => (
     aria-label="AI Hub South West — your overview"
     className="relative z-20 flex shrink-0 items-center py-1"
   >
-    <Image src="/aihub-sw-icon.svg" alt="" width={36} height={36} unoptimized />
+    <Image
+      src="/aihub-sw-icon.svg"
+      alt=""
+      width={36}
+      height={36}
+      unoptimized
+      className="dark:brightness-[1.7]"
+    />
   </Link>
 );
 
@@ -97,7 +109,7 @@ export const Logo = () => (
         height={36}
         priority
         unoptimized
-        className="h-9 w-auto"
+        className="h-9 w-auto dark:invert"
       />
     </motion.span>
   </Link>
@@ -141,9 +153,17 @@ export function AppSidebar({
             </ul>
           </nav>
         </div>
-        {/* who is signed in: the account's own name and the thing that makes them
-            who they are, so the page can never be mistaken for somebody else's */}
+
+        {/* The theme switch lives at the foot of the rail. The rail is the one thing
+            present on every page of the dashboard, so the control is always in the
+            same place, and it is the one setting that belongs to the account rather
+            than to a page. */}
         <div className="border-t border-plum/15 pt-3">
+          <div className={cn(!open && "flex justify-center")}>
+            <ThemeToggle compact={!open} />
+          </div>
+          {/* who is signed in: the account's own name and the thing that makes them
+              who they are, so the page can never be mistaken for somebody else's */}
           <div
             className={cn(
               "flex items-center gap-3 px-2.5 py-2",
