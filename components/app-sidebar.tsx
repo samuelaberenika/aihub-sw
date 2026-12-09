@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   Bookmark,
+  ClipboardList,
   FileText,
   LayoutDashboard,
   LogOut,
@@ -63,6 +64,13 @@ export function navItems(sections: string[]): NavItem[] {
       label: "Messages",
       href: "/dashboard/messages",
       icon: <MessageSquare className="h-5 w-5" />,
+    },
+    // The form the Hub asks each kind of member to fill in. It sits after the
+    // section links because it is about the account rather than a page you read.
+    {
+      label: "Your details",
+      href: "/dashboard/intake",
+      icon: <ClipboardList className="h-5 w-5" />,
     },
     // Sign out is the way off the dashboard. There is no "back to the site": the
     // public pages are somewhere you arrive from, not somewhere to navigate to.

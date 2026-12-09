@@ -65,7 +65,7 @@ const CONTENT: Record<
     feature: {
       eyebrow: "Start a match",
       title: "Describe the problem in your own words",
-      hint: "You can describe it in plain English. Nothing is sent to anyone until you choose who to talk to.",
+      hint: "You can describe it in plain English. Nothing is sent to anyone until you choose who to talk to. The Hub makes the introduction and then stays out of it — whatever you agree is between you and them.",
       placeholder:
         "e.g. We need someone to get our product data in order before the busy season, and nobody here has done it before.",
       cta: "Find someone",
@@ -143,7 +143,7 @@ const CONTENT: Record<
     feature: {
       eyebrow: "Start a project",
       title: "Say what your students need",
-      hint: "You can describe it in plain English. Nothing is sent to anyone until you choose who to contact.",
+      hint: "You can describe it in plain English. Nothing is sent to anyone until you choose who to contact. The Hub makes the introduction and then stays out of it — whatever you agree is between you and them.",
       placeholder:
         "e.g. We want someone to talk to Year 12 about what AI does in a real workplace, in March.",
       cta: "Find a partner",
