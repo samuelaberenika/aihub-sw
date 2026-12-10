@@ -21,6 +21,12 @@ export default function AuthShell({ children }: { children: React.ReactNode }) {
          * nothing for the image pipeline to resize or re-encode, and running it
          * through anyway would only add a request.
          */}
+        {/*
+         * Both images change with the theme, and neither is redrawn to do it. The
+         * mark is brand plum, too dark to read against a graphite page, so it is
+         * lifted; the wordmark is black ink, which disappears there, so it is
+         * inverted. The client's artwork stays the client's artwork.
+         */}
         <Image
           src="/aihub-sw-icon.svg"
           alt=""
@@ -28,6 +34,7 @@ export default function AuthShell({ children }: { children: React.ReactNode }) {
           height={40}
           priority
           unoptimized
+          className="dark:brightness-[1.7]"
         />
         {/*
          * The wordmark sits to the right of the mark, as it does on the brand
@@ -49,6 +56,7 @@ export default function AuthShell({ children }: { children: React.ReactNode }) {
           width={162}
           height={36}
           priority
+          className="dark:invert"
         />
       </Link>
       {children}
