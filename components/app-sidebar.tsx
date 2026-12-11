@@ -6,10 +6,10 @@ import { motion } from "framer-motion";
 import {
   Bookmark,
   ClipboardList,
-  FileText,
   LayoutDashboard,
   LogOut,
   MessageSquare,
+  Newspaper,
   Sparkles,
   UserCog,
   Users,
@@ -40,7 +40,7 @@ import { cn } from "@/lib/utils";
 export type NavItem = { label: string; href: string; icon: React.ReactNode };
 
 export function navItems(sections: string[], audienceId: AudienceId): NavItem[] {
-  const icons = [LayoutDashboard, Users, Bookmark, Sparkles, UserCog, FileText];
+  const icons = [LayoutDashboard, Users, Bookmark, Sparkles, UserCog, Newspaper];
   const hrefs = [
     "/dashboard",
     "#matches",
