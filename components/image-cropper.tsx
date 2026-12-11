@@ -235,7 +235,7 @@ export function ImageCropper({
         >
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 className="text-base font-normal text-ink">Edit your picture</h2>
+              <h2 className="font-sans text-base font-semibold text-ink">Edit your picture</h2>
               <p className="mt-0.5 text-xs text-ink/70">
                 Drag to move, use the sliders to zoom, turn and light it. Position it
                 however you like — then click on it and use the arrow keys to nudge it.

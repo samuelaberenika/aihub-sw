@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, ImagePlus, Trash2 } from "lucide-react";
+import {
+  Camera,
+  Check,
+  Contact,
+  ImagePlus,
+  Trash2,
+} from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { ImageCropper, type CropRect } from "@/components/image-cropper";
@@ -114,8 +120,9 @@ export default function ProfilePage() {
           aria-labelledby="picture-heading"
           className="rounded-xl border border-plum/20 bg-card p-5"
         >
-          <h2 id="picture-heading" className="text-sm font-normal text-ink">
-            Your picture
+          <h2 id="picture-heading" className="text-sm flex items-center gap-2 font-sans font-semibold text-ink">
+            <Camera className="h-4 w-4 shrink-0" aria-hidden="true" />
+Your picture
           </h2>
           <div className="mt-4 flex flex-col items-center gap-4">
             <Avatar
@@ -186,8 +193,9 @@ export default function ProfilePage() {
           aria-labelledby="details-heading"
           className="rounded-xl border border-plum/20 bg-card p-5"
         >
-          <h2 id="details-heading" className="text-sm font-normal text-ink">
-            Your details
+          <h2 id="details-heading" className="text-sm flex items-center gap-2 font-sans font-semibold text-ink">
+            <Contact className="h-4 w-4 shrink-0" aria-hidden="true" />
+Your details
           </h2>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">

@@ -66,10 +66,12 @@ body {
 /*
  * Headings are set in the display serif; everything else stays in the sans.
  *
- * This is written against the elements rather than a class on purpose: a heading
- * added later is then set correctly without anyone having to remember, and the one
- * thing that used to be a heading but is really a label is opted out below rather
- * than the other way round.
+ * The serif is for a heading that titles a page or a region of one. A heading that
+ * titles a card is a different thing: it is a label on a surface, sitting a few
+ * pixels from a button, and at that size a display serif reads as decoration rather
+ * than as hierarchy. Those say `font-sans` themselves, which is the same rule read
+ * from the other side — the default is the serif, and a card opts out where it is
+ * written rather than this file guessing from the markup.
  */
 h1,
 h2,

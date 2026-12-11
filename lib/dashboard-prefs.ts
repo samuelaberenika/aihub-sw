@@ -19,7 +19,7 @@ export const RAIL_OPTIONS: { id: RailPanel; label: string; hint: string }[] = [
   { id: "recommended", label: "Recommended", hint: "One event or guide, with the reason it is shown" },
   { id: "profile", label: "Your profile", hint: "How complete it is, and what would improve it" },
   { id: "matches", label: "Your matches", hint: "Your requests, with what has happened since" },
-  { id: "blog", label: "From the Hub", hint: "The Hub's writing and what is coming up" },
+  { id: "blog", label: "Hub Blog", hint: "The Hub's writing, and what is coming up" },
 ];
 
 const DEFAULT_RAIL: RailPanel[] = ["saved", "recommended", "profile"];
