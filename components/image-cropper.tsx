@@ -103,11 +103,20 @@ export function ImageCropper({
     };
   }, [src, ops]);
 
-  // turning or flipping changes the shape, so the old position means nothing.
-  // Brightness and the filter do not, so they leave the position alone.
+  /*
+   * Turning the picture changes its shape, so the old position means nothing and the
+   * crop goes back to the middle.
+   *
+   * Nothing else moves the frame. The flip, the colour, the brightness and the
+   * contrast all redraw the picture, but the shape and the zoom are the same
+   * afterwards — and somebody who has zoomed into a face and lined it up in the
+   * circle should not have to find it again because they tried a filter. Keyed on
+   * the angle rather than on the working copy, which changes for every one of them.
+   */
+  const turnAngle = ops.rotation;
   useEffect(() => {
     setOffset({ x: 0, y: 0 });
-  }, [workingSrc]);
+  }, [turnAngle]);
 
   /*
    * The wheel zooms, and so does a trackpad pinch — the browser reports a pinch as a
