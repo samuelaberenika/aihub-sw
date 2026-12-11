@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, Newsreader } from "next/font/google";
+import { DM_Sans, DM_Serif_Display } from "next/font/google";
 import "./globals.css";
 
 /**
@@ -14,20 +14,24 @@ const dmSans = DM_Sans({
 });
 
 /**
- * The serif, used for display headings only.
+ * The display serif, for headings only.
  *
- * The client's brand sheet puts a serif in this role and names it — Late Serif
- * Variable, from the Character Type foundry. That is a retail face we cannot load,
- * so Newsreader stands in for it: a contemporary text serif that carries the same
- * warmth, which is the point of the change they asked for. Headings in a serif are
- * the difference between a platform and a product page.
+ * DM Serif Display is the serif companion to DM Sans — the same family of type, cut
+ * for display sizes — so the two sit together the way a brand sheet intends. The
+ * sheet itself names Late Serif Variable for this role, a retail face from Character
+ * Type that cannot be loaded here; DM Serif Display is the closest thing that can,
+ * and it is the one the client asked for.
  *
- * Swapping in the real face is a one-line change here, once the client supplies the
- * webfont files and their licence. Nothing else needs to move, because every display
- * heading reads the same variable.
+ * It has a single weight, which is why the display headings ask for `font-normal`:
+ * anything heavier would be the browser inventing a bold, and a synthesised bold on a
+ * display serif is exactly the compromise that makes a page look cheap.
+ *
+ * Swapping in the licensed face stays a one-line change here, because every display
+ * heading reads the same CSS variable.
  */
-const displaySerif = Newsreader({
+const displaySerif = DM_Serif_Display({
   subsets: ["latin"],
+  weight: "400",
   variable: "--font-display",
   display: "swap",
 });
