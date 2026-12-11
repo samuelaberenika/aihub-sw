@@ -61,7 +61,7 @@ export function RailChooser({
       aria-label="Choose what is on the right"
       className="rounded-xl border border-plum/25 bg-card p-4"
     >
-      <h2 className="text-sm font-semibold text-ink">What is on the right</h2>
+      <h2 className="text-sm font-normal text-ink">What is on the right</h2>
       <p className="mt-1 text-sm text-ink/70">
         Tick what you want in the side column. Leave them all off and the page is just the box, with
         everything below it. Remembered on this device.

@@ -63,6 +63,28 @@ body {
   color: rgb(var(--ink));
 }
 
+/*
+ * Headings are set in the display serif; everything else stays in the sans.
+ *
+ * This is written against the elements rather than a class on purpose: a heading
+ * added later is then set correctly without anyone having to remember, and the one
+ * thing that used to be a heading but is really a label is opted out below rather
+ * than the other way round.
+ */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
+}
+
+/*
+ * "AI recommended" sits at the top of a panel as a tag rather than a title, so it
+ * keeps the sans and the small uppercase treatment it was designed with.
+ */
+h2.eyebrow {
+  font-family: inherit;
+}
+
 /* Keyboard users need to see where they are; the browser default is easy to miss. */
 :focus-visible {
   outline: 3px solid rgb(var(--plum));

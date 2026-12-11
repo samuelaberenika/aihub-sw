@@ -36,7 +36,7 @@ export function BlogSection({
       <div className="flex items-baseline justify-between gap-3">
         <h2
           id="blog-heading"
-          className={`font-semibold tracking-tight text-plum ${compact ? "text-sm" : "text-lg"}`}
+          className={`font-normal tracking-tight text-plum ${compact ? "text-sm" : "text-lg"}`}
         >
           From the Hub
         </h2>
@@ -53,7 +53,7 @@ export function BlogSection({
                 {p.tag}
               </span>
             </div>
-            <h3 className="mt-2 text-base font-semibold text-ink">{p.title}</h3>
+            <h3 className="mt-2 text-base font-normal text-ink">{p.title}</h3>
             <p className="mt-1.5 text-sm text-ink/75">{p.blurb}</p>
             <a
               href="#blog-heading"

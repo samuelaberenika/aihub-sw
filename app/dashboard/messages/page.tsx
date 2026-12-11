@@ -124,7 +124,7 @@ export default function MessagesPage() {
           aria-labelledby="compose-heading"
           className="rounded-xl border border-plum/20 bg-card p-5"
         >
-          <h2 id="compose-heading" className="text-sm font-semibold text-ink">
+          <h2 id="compose-heading" className="text-sm font-normal text-ink">
             New message
           </h2>
 
@@ -254,7 +254,7 @@ export default function MessagesPage() {
             aria-labelledby="people-heading"
             className="rounded-xl border border-plum/20 bg-card p-5"
           >
-            <h2 id="people-heading" className="text-sm font-semibold text-ink">
+            <h2 id="people-heading" className="text-sm font-normal text-ink">
               People you can message
             </h2>
             <ul className="mt-3 flex flex-col gap-3">
@@ -281,7 +281,7 @@ export default function MessagesPage() {
             aria-labelledby="threads-heading"
             className="rounded-xl border border-plum/20 bg-card p-5"
           >
-            <h2 id="threads-heading" className="text-sm font-semibold text-ink">
+            <h2 id="threads-heading" className="text-sm font-normal text-ink">
               Conversations
             </h2>
             <span className="mt-1 block text-xs font-medium text-ink/60">Example</span>
