@@ -17,6 +17,11 @@ import { cn } from "@/lib/utils";
  *
  * Decorative by definition: the words beside it already say where the link goes, so
  * it is hidden from a screen reader rather than given a name it would only repeat.
+ *
+ * The size is set in pixels rather than on Tailwind's scale because the mark is a
+ * dense shape, not a thin glyph: at the same box as the arrow it replaced it read
+ * heavier than the words beside it, so it sits about a fifth smaller, which puts its
+ * ink at roughly the weight of the text.
  */
 export function BrandArrow({ className }: { className?: string }) {
   return (
@@ -24,7 +29,7 @@ export function BrandArrow({ className }: { className?: string }) {
       viewBox="0 0 100 100"
       aria-hidden="true"
       focusable="false"
-      className={cn("inline-block h-3.5 w-3.5 shrink-0", className)}
+      className={cn("inline-block h-[11px] w-[11px] shrink-0", className)}
     >
       <path
         fill="currentColor"
