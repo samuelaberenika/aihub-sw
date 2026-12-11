@@ -11,7 +11,7 @@ import { BrandArrow } from "@/components/brand-arrow";
  * short explanations of how the platform works. It sits below rather than beside,
  * because it is secondary: it should never compete with the match for attention.
  *
- * The posts are sample content. The panels are built; the writing is the Hub's.
+ * The posts are examples. The panels are built; the writing is the Hub's.
  */
 type Post = { title: string; date: string; tag: string; blurb: string };
 type Note = { label: string; title: string };
@@ -40,7 +40,7 @@ export function BlogSection({
         >
           From the Hub
         </h2>
-        <span className="text-xs font-medium text-ink/60">Sample content</span>
+        <span className="text-xs font-medium text-ink/60">Example</span>
       </div>
 
       <ul className={`mt-4 grid gap-4 ${compact ? "grid-cols-1" : "sm:grid-cols-2"}`}>
