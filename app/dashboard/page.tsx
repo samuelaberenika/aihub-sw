@@ -395,10 +395,10 @@ Your profile
         </p>
       ) : null}
       {/* For a provider this panel is where the listing is kept, so the button goes
-          to the listing form rather than to the profile: everything about keeping a
-          listing current is in one place, at the side, out of the journey. */}
+          straight to the questions on the profile; everybody else lands at the top
+          of the same page. Either way it is one place, out of the journey. */}
       <Link
-        href={id === "provider" ? "/dashboard/intake" : "/dashboard/profile"}
+        href={id === "provider" ? "/dashboard/profile#listing" : "/dashboard/profile"}
         className="mt-3 flex min-h-10 w-full items-center justify-center gap-1 rounded-lg border border-plum/30 px-3 py-2 text-sm font-medium text-plum transition-colors hover:bg-plum/10"
       >
         {id === "provider" ? "Update your listing" : "Add details"}

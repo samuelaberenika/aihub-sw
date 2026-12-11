@@ -1,16 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  Camera,
-  Check,
-  Contact,
-  ImagePlus,
-  Trash2,
-} from "lucide-react";
+import { Check, Contact, ImagePlus, Trash2 } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { ImageCropper, type CropRect } from "@/components/image-cropper";
+import { ListingForm } from "@/components/listing-form";
 import {
   EMPTY_PROFILE,
   cropToDataUrl,
@@ -22,17 +17,21 @@ import {
 } from "@/lib/dashboard-prefs";
 
 /**
- * Customising the profile.
+ * Everything the account says about itself, in one place.
  *
- * Everything here is saved as you go, into this browser, because there is no
- * account store behind the platform yet. The page says so rather than implying the
- * changes are on a server — a prototype that looks like it has saved when it has
- * not is worse than one that admits it.
+ * The picture is part of the details rather than a card of its own: a card beside
+ * the fields made setting a photograph look like a separate job, and it left a tall
+ * empty column underneath once it had been done. It sits at the top of the same
+ * card, with the fields below it.
  *
- * The picture is downscaled to a 256px square before it is stored. A photograph
- * straight off a phone is several megabytes and the browser's store holds about
- * five, so keeping the original would fail on the second attempt with a quota
- * error nobody can explain.
+ * The Hub's own questions — the listing form for a provider, the short one for a
+ * member of the public — are the same page now too, in the section underneath.
+ *
+ * Everything here is saved into this browser, because there is no account store
+ * behind the platform yet. The picture is downscaled to a 256px square before it is
+ * stored: a photograph straight off a phone is several megabytes and the browser's
+ * store holds about five, so keeping the original would fail on the second attempt
+ * with a quota error nobody could explain.
  */
 export default function ProfilePage() {
   const [profile, setProfile] = useState<Profile>(EMPTY_PROFILE);
@@ -109,202 +108,199 @@ export default function ProfilePage() {
         Your profile
       </h1>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-        {/* the picture */}
-        <section
-          aria-labelledby="picture-heading"
-          className="rounded-xl border border-plum/20 bg-card p-5"
+      <section
+        aria-labelledby="details-heading"
+        className="mt-6 rounded-xl border border-plum/20 bg-card p-5"
+      >
+        <h2
+          id="details-heading"
+          className="text-sm flex items-center gap-2 font-sans font-semibold text-ink"
         >
-          <h2 id="picture-heading" className="text-sm flex items-center gap-2 font-sans font-semibold text-ink">
-            <Camera className="h-4 w-4 shrink-0" aria-hidden="true" />
-Your picture
-          </h2>
-          <div className="mt-4 flex flex-col items-center gap-4">
-            <Avatar
-              src={avatar}
-              name={profile.displayName || "Your account"}
-              size={112}
-              className={
-                avatar
-                  ? "h-28 w-28 rounded-full object-cover outline outline-1 -outline-offset-1 outline-black/10"
-                  : "flex h-28 w-28 items-center justify-center rounded-full bg-action text-3xl font-semibold text-white"
-              }
-            />
-            <input
-              ref={fileInput}
-              id="picture"
-              type="file"
-              accept="image/*"
-              className="sr-only"
-              onChange={(e) => choosePicture(e.target.files?.[0])}
-            />
+          <Contact className="h-4 w-4 shrink-0" aria-hidden="true" />
+          Your details
+        </h2>
 
-            {pending ? (
-              // choosing a picture opens the cropper rather than committing to a guess
-              // at the middle of the file
-              <ImageCropper
-                src={pending.src}
-                fileName={pending.name}
-                onCancel={cancelCrop}
-                onConfirm={useCrop}
-              />
-            ) : (
-              <>
-                <div className="flex w-full flex-col gap-2">
-                  <label
-                    htmlFor="picture"
-                    className="flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-action px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-action/90 active:scale-[0.96] motion-reduce:transition-none"
-                  >
-                    <ImagePlus className="h-4 w-4" aria-hidden="true" />
-                    {avatar ? "Choose a different picture" : "Choose a picture"}
-                  </label>
-                  {avatar ? (
-                    <button
-                      type="button"
-                      onClick={clearPicture}
-                      className="flex min-h-10 items-center justify-center gap-2 rounded-lg border border-plum/30 px-4 py-2 text-sm font-medium text-plum transition-colors hover:bg-plum/10"
-                    >
-                      <Trash2 className="h-4 w-4" aria-hidden="true" />
-                      Remove it
-                    </button>
-                  ) : null}
-                </div>
-                <p className="text-center text-xs text-ink/60">
-                  You choose which part of it becomes the circle.
-                </p>
-              </>
-            )}
-            {error ? (
-              <p role="alert" className="text-center text-xs font-medium text-plum">
-                {error}
-              </p>
-            ) : null}
-          </div>
-        </section>
-
-        {/* the details */}
-        <section
-          aria-labelledby="details-heading"
-          className="rounded-xl border border-plum/20 bg-card p-5"
-        >
-          <h2 id="details-heading" className="text-sm flex items-center gap-2 font-sans font-semibold text-ink">
-            <Contact className="h-4 w-4 shrink-0" aria-hidden="true" />
-Your details
-          </h2>
-
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="displayName" className="text-sm font-medium text-ink">
-                Display name
-              </label>
-              <input
-                id="displayName"
-                value={profile.displayName}
-                onChange={(e) => set("displayName")(e.target.value)}
-                placeholder="How your name appears"
-                className={field}
-              />
-            </div>
-            <div>
-              <label htmlFor="organisation" className="text-sm font-medium text-ink">
-                Organisation
-              </label>
-              <input
-                id="organisation"
-                value={profile.organisation}
-                onChange={(e) => set("organisation")(e.target.value)}
-                placeholder="Your business, or your own name if you work alone"
-                className={field}
-              />
-            </div>
-            <div>
-              <label htmlFor="sector" className="text-sm font-medium text-ink">
-                Sector
-              </label>
-              <input
-                id="sector"
-                value={profile.sector}
-                onChange={(e) => set("sector")(e.target.value)}
-                placeholder="e.g. manufacturing, retail, education"
-                className={field}
-              />
-            </div>
-            <div>
-              <label htmlFor="location" className="text-sm font-medium text-ink">
-                Location
-              </label>
-              <input
-                id="location"
-                value={profile.location}
-                onChange={(e) => set("location")(e.target.value)}
-                placeholder="Town or city, or “remote”"
-                className={field}
-              />
-            </div>
-          </div>
-
-          <div className="mt-4">
-            <label htmlFor="about" className="text-sm font-medium text-ink">
-              About
-            </label>
-            <textarea
-              id="about"
-              rows={4}
-              value={profile.about}
-              onChange={(e) => set("about")(e.target.value)}
-              placeholder="A few lines in your own words. What you do, and what you would like to be asked about."
-              className={`${field} resize-y`}
-            />
-          </div>
-
-          {/* the one field that changes what the Hub puts in front of you */}
-          <div className="mt-4">
-            <label htmlFor="reason" className="text-sm font-medium text-ink">
-              Why you are here
-            </label>
-            <textarea
-              id="reason"
-              rows={3}
-              value={profile.reason}
-              onChange={(e) => set("reason")(e.target.value)}
-              placeholder="e.g. I want to find somebody local who has done this before. I would rather talk to a person than work through a directory."
-              className={`${field} resize-y`}
-            />
-          </div>
-
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={save}
-              className="min-h-10 rounded-lg bg-action px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-action/90 active:scale-[0.96] motion-reduce:transition-none"
-            >
-              Save changes
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setProfile(EMPTY_PROFILE);
-                setSaved(false);
-              }}
-              className="min-h-10 rounded-lg border border-plum/30 px-4 py-2 text-sm font-medium text-plum transition-colors hover:bg-plum/10"
-            >
-              Clear the form
-            </button>
-            {/* announced rather than only shown, so it is not missed */}
-            <span
-              role="status"
-              aria-live="polite"
-              className="flex items-center gap-1.5 text-sm font-medium text-teal"
-            >
-              {saved ? (
-                <>
-                  <Check className="h-4 w-4" aria-hidden="true" />
-                  Saved in this browser
-                </>
-              ) : null}
+        {/* the picture, at the top of the same card as the fields */}
+        <div className="mt-4 flex flex-wrap items-center gap-4 border-b border-plum/10 pb-5">
+          <Avatar
+            src={avatar}
+            name={profile.displayName || "Your account"}
+            size={72}
+            className={
+              avatar
+                ? "h-[72px] w-[72px] rounded-full object-cover outline outline-1 -outline-offset-1 outline-black/10"
+                : "flex h-[72px] w-[72px] items-center justify-center rounded-full bg-action text-2xl font-semibold text-white"
+            }
+          />
+          <input
+            ref={fileInput}
+            id="picture"
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            onChange={(e) => choosePicture(e.target.files?.[0])}
+          />
+          <div className="min-w-0 flex-1">
+            <span className="block text-sm text-ink">
+              {avatar ? "Your picture is set." : "No picture yet."}
+            </span>
+            <span className="block text-xs text-ink/60">
+              You choose which part of it becomes the circle.
             </span>
           </div>
-        </section>
+          <div className="flex flex-wrap items-center gap-2">
+            <label
+              htmlFor="picture"
+              className="flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-action px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-action/90 active:scale-[0.96] motion-reduce:transition-none"
+            >
+              <ImagePlus className="h-4 w-4" aria-hidden="true" />
+              {avatar ? "Change" : "Choose a picture"}
+            </label>
+            {avatar ? (
+              <button
+                type="button"
+                onClick={clearPicture}
+                className="flex min-h-10 items-center justify-center gap-2 rounded-lg border border-plum/30 px-4 py-2 text-sm font-medium text-plum transition-colors hover:bg-plum/10"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                Remove
+              </button>
+            ) : null}
+          </div>
+        </div>
+        {error ? (
+          <p role="alert" className="mt-2 text-xs font-medium text-plum">
+            {error}
+          </p>
+        ) : null}
+
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="displayName" className="text-sm font-medium text-ink">
+              Display name
+            </label>
+            <input
+              id="displayName"
+              value={profile.displayName}
+              onChange={(e) => set("displayName")(e.target.value)}
+              placeholder="How your name appears"
+              className={field}
+            />
+          </div>
+          <div>
+            <label htmlFor="organisation" className="text-sm font-medium text-ink">
+              Organisation
+            </label>
+            <input
+              id="organisation"
+              value={profile.organisation}
+              onChange={(e) => set("organisation")(e.target.value)}
+              placeholder="Your business, or your own name if you work alone"
+              className={field}
+            />
+          </div>
+          <div>
+            <label htmlFor="sector" className="text-sm font-medium text-ink">
+              Sector
+            </label>
+            <input
+              id="sector"
+              value={profile.sector}
+              onChange={(e) => set("sector")(e.target.value)}
+              placeholder="e.g. manufacturing, retail, education"
+              className={field}
+            />
+          </div>
+          <div>
+            <label htmlFor="location" className="text-sm font-medium text-ink">
+              Location
+            </label>
+            <input
+              id="location"
+              value={profile.location}
+              onChange={(e) => set("location")(e.target.value)}
+              placeholder="Town or city, or “remote”"
+              className={field}
+            />
+          </div>
+        </div>
+
+        <div className="mt-4">
+          <label htmlFor="about" className="text-sm font-medium text-ink">
+            About
+          </label>
+          <textarea
+            id="about"
+            rows={4}
+            value={profile.about}
+            onChange={(e) => set("about")(e.target.value)}
+            placeholder="A few lines in your own words. What you do, and what you would like to be asked about."
+            className={`${field} resize-y`}
+          />
+        </div>
+
+        {/* the one field that changes what the Hub puts in front of you */}
+        <div className="mt-4">
+          <label htmlFor="reason" className="text-sm font-medium text-ink">
+            Why you are here
+          </label>
+          <textarea
+            id="reason"
+            rows={3}
+            value={profile.reason}
+            onChange={(e) => set("reason")(e.target.value)}
+            placeholder="e.g. I want to find somebody local who has done this before. I would rather talk to a person than work through a directory."
+            className={`${field} resize-y`}
+          />
+        </div>
+
+        <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-plum/10 pt-5">
+          <button
+            type="button"
+            onClick={save}
+            className="min-h-10 rounded-lg bg-action px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-action/90 active:scale-[0.96] motion-reduce:transition-none"
+          >
+            Save changes
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setProfile(EMPTY_PROFILE);
+              setSaved(false);
+            }}
+            className="min-h-10 rounded-lg border border-plum/30 px-4 py-2 text-sm font-medium text-plum transition-colors hover:bg-plum/10"
+          >
+            Clear the form
+          </button>
+          {/* announced rather than only shown, so it is not missed */}
+          <span
+            role="status"
+            aria-live="polite"
+            className="flex items-center gap-1.5 text-sm font-medium text-teal"
+          >
+            {saved ? (
+              <>
+                <Check className="h-4 w-4" aria-hidden="true" />
+                Saved in this browser
+              </>
+            ) : null}
+          </span>
+        </div>
+      </section>
+
+      {/* choosing a picture opens the cropper rather than committing to a guess at
+          the middle of the file */}
+      {pending ? (
+        <ImageCropper
+          src={pending.src}
+          fileName={pending.name}
+          onCancel={cancelCrop}
+          onConfirm={useCrop}
+        />
+      ) : null}
+
+      <div className="mt-6">
+        <ListingForm />
       </div>
     </DashboardShell>
   );
