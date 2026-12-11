@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Camera, Check, Contact } from "lucide-react";
+import { Camera, Check } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { ImageCropper, type CropRect } from "@/components/image-cropper";
@@ -108,17 +108,10 @@ export default function ProfilePage() {
         Your profile
       </h1>
 
-      <section
-        aria-labelledby="details-heading"
-        className="mt-6 rounded-xl border border-plum/20 bg-card p-5"
-      >
-        <h2
-          id="details-heading"
-          className="text-sm flex items-center gap-2 font-sans font-semibold text-ink"
-        >
-          <Contact className="h-4 w-4 shrink-0" aria-hidden="true" />
-          Your details
-        </h2>
+      {/* No heading on this card. The page is already titled Your profile and the
+          fields say what they are; a section title over the top of the first card
+          only repeated the page. The section keeps a name for screen readers. */}
+      <section aria-label="Your details" className="mt-6 rounded-xl border border-plum/20 bg-card p-5">
 
         {/*
          * The circle is the control. Clicking the picture is the obvious way to
@@ -126,7 +119,7 @@ export default function ProfilePage() {
          * to be beside it is gone — which is what frees the space for the fields to
          * sit alongside instead of underneath.
          */}
-        <div className="mt-4 flex flex-wrap items-start gap-5 border-b border-plum/10 pb-5">
+        <div className="flex flex-wrap items-center gap-5 border-b border-plum/10 pb-5">
           <input
             ref={fileInput}
             id="picture"
