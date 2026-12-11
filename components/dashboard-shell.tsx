@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AppSidebar } from "@/components/app-sidebar";
-import { readAvatar, readProfile } from "@/lib/dashboard-prefs";
+import { onPrefsChanged, readAvatar, readProfile } from "@/lib/dashboard-prefs";
 import { audienceById, type Audience, type AudienceId } from "@/lib/palette";
 import { readDraft } from "@/lib/signup-flow";
 
@@ -45,9 +45,22 @@ export function DashboardShell({
     const draft = readDraft();
     setAudience(audienceById(draft.audience));
     setEmail(draft.email ?? null);
-    setAvatar(readAvatar());
-    setProfileName(readProfile().displayName);
     setLoaded(true);
+  }, []);
+
+  /*
+   * The name and the picture are read again whenever they are written, not only when
+   * the page loads. Both are shown in the rail while they are edited on the profile
+   * page, and without this the rail kept the old name until the next navigation —
+   * which reads as the save having failed.
+   */
+  useEffect(() => {
+    const refresh = () => {
+      setAvatar(readAvatar());
+      setProfileName(readProfile().displayName);
+    };
+    refresh();
+    return onPrefsChanged(refresh);
   }, []);
 
   const id: AudienceId = audience?.id ?? "business";
