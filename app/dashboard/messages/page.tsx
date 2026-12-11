@@ -111,8 +111,8 @@ export default function MessagesPage() {
 
   return (
     <DashboardShell activeHref="/dashboard/messages">
-      <h1 className="text-2xl font-semibold tracking-tight text-plum [text-wrap:balance]">
-        Start a message
+      <h1 className="font-display text-2xl font-medium tracking-tight text-plum [text-wrap:balance]">
+        Messages
       </h1>
       <p className="mt-1 max-w-2xl text-sm text-ink/70">
         Messages go through the Hub, so nobody has to hand over an address until they choose to.

@@ -24,7 +24,7 @@ const SECTIONS: Record<AudienceId, string[]> = {
     "Your profile",
     "From the Hub",
   ],
-  curious: ["Explainers for you", "Saved", "Recommended", "Your profile", "From the Hub"],
+  curious: ["Plain-English guides", "Saved", "Recommended", "Your profile", "From the Hub"],
 };
 
 export function DashboardShell({
@@ -59,6 +59,7 @@ export function DashboardShell({
         open={open}
         setOpen={setOpen}
         sections={SECTIONS[id]}
+        audienceId={id}
         name={name}
         detail={audience?.label ?? "Account"}
         avatar={avatar}

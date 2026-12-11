@@ -33,7 +33,7 @@ import { cn } from "@/lib/utils";
 
 const KEY = "aihub.intake";
 
-type Answers = Record<string, string | boolean>;
+type Answers = Record<string, string | boolean | string[]>;
 
 function readAnswers(): Answers {
   if (typeof window === "undefined") return {};
@@ -64,7 +64,7 @@ export default function IntakePage() {
   const done = Object.values(answers).filter((v) => String(v).trim()).length;
   const total = form.sections.flatMap((s) => s.fields).length;
 
-  const set = (field: IntakeField, value: string | boolean) => {
+  const set = (field: IntakeField, value: string | boolean | string[]) => {
     setAnswers((current) => {
       const next = { ...current, [field.id]: value };
       try {
@@ -87,7 +87,7 @@ export default function IntakePage() {
 
     return (
       <div key={f.id} className="border-t border-plum/10 pt-4 first:border-0 first:pt-0">
-        <label htmlFor={f.id} className="block text-sm font-medium text-ink">
+        <label id={`${f.id}-label`} htmlFor={f.id} className="block text-sm font-medium text-ink">
           {f.label}
           {f.required ? (
             <span className="ml-1 text-coral" aria-hidden="true">
@@ -121,6 +121,62 @@ export default function IntakePage() {
               </option>
             ))}
           </select>
+        ) : f.type === "checkboxes" ? (
+          <>
+            <span
+              id={f.id}
+              role="group"
+              aria-labelledby={`${f.id}-label`}
+              className="mt-2 grid gap-2 sm:grid-cols-2"
+            >
+              {(f.options ?? []).map((option) => {
+                const chosen = Array.isArray(value) && value.includes(option);
+                return (
+                  <label
+                    key={option}
+                    className={cn(
+                      "flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors",
+                      chosen
+                        ? "border-plum/60 bg-plum/10 text-ink"
+                        : "border-plum/20 bg-card text-ink/80 hover:border-plum/40",
+                    )}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={chosen}
+                      onChange={(e) => {
+                        const current = Array.isArray(value) ? value : [];
+                        set(
+                          f,
+                          e.target.checked
+                            ? [...current, option]
+                            : current.filter((v) => v !== option),
+                        );
+                      }}
+                      className="h-4 w-4 shrink-0 accent-plum"
+                    />
+                    {option}
+                  </label>
+                );
+              })}
+            </span>
+            {/* The tags the ticks have made, shown back to the member. The client's
+                point was that these are not just questions — they are how somebody
+                says what they want to see, so the result is visible immediately. */}
+            {Array.isArray(value) && value.length > 0 ? (
+              <span className="mt-2 flex flex-wrap items-center gap-1.5">
+                <span className="text-xs text-ink/50">Tags:</span>
+                {value.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full border border-teal/40 bg-teal/10 px-2 py-0.5 text-xs font-medium text-ink/80"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </span>
+            ) : null}
+          </>
         ) : f.type === "checkbox" ? (
           <span className="mt-2 flex items-start gap-2">
             <input
@@ -162,7 +218,7 @@ export default function IntakePage() {
 
   return (
     <DashboardShell activeHref="/dashboard/intake">
-      <h1 className="text-2xl font-semibold tracking-tight text-plum [text-wrap:balance]">
+      <h1 className="font-display text-2xl font-medium tracking-tight text-plum [text-wrap:balance]">
         {form.title}
       </h1>
       <p className="mt-1 max-w-3xl text-sm text-ink/70">{form.intro}</p>

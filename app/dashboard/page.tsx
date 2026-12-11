@@ -102,12 +102,16 @@ const CONTENT: Record<
     empty:
       "An enquiry is a business the Hub matched with you. It reaches you through the Hub, so your address is never handed out, and you see what they asked before you reply.",
     feature: {
-      eyebrow: "Your listing",
-      title: "Tell us what you are good at",
-      hint: "You can describe it in plain English. Nothing goes live until the Hub has checked it.",
+      // A provider gets the same box as everybody else. Their listing is not edited
+      // from here: it lives under "Manage listing" in the rail. The client's point
+      // was that a provider wants to search like any other member, with the selling
+      // side kept separate instead of sitting in the middle of the journey.
+      eyebrow: "Find work",
+      title: "Say what you would like to work on",
+      hint: "You can describe it in plain English. Nothing is sent to anyone until you choose who to talk to. The Hub makes the introduction and then stays out of it — whatever you agree is between you and them.",
       placeholder:
-        "e.g. I help small manufacturers get their data into shape, usually two to six weeks of work.",
-      cta: "Update your listing",
+        "e.g. I have a gap in February, and I would rather work with a manufacturer within an hour of Exeter.",
+      cta: "Find work",
       secondary: "See who is looking",
     },
     matches: [
@@ -175,7 +179,7 @@ const CONTENT: Record<
     },
   },
   curious: {
-    lead: "Explainers for you",
+    lead: "Plain-English guides",
     empty:
       "A few short, plain-English pieces on what AI is good at, where it goes wrong, and how to tell the difference. No jargon, and nothing being sold.",
     feature: {
@@ -184,7 +188,7 @@ const CONTENT: Record<
       hint: "You can describe it in plain English. Nothing is sent to anyone, and we will say if AI is not the right answer.",
       placeholder: "e.g. Is AI actually going to help me write quotes, or am I wasting my time?",
       cta: "Ask the Hub",
-      secondary: "Read the explainers",
+      secondary: "Read the guides",
     },
     matches: [
       {
@@ -227,7 +231,7 @@ const POSTS = [
   {
     title: "Does a match need to be local?",
     date: "18 Nov",
-    tag: "Explainers",
+    tag: "Guide",
     blurb: "Why distance matters less than people expect for most AI work — and when it really does.",
   },
   {
@@ -239,7 +243,7 @@ const POSTS = [
   {
     title: "The plain-English AI glossary",
     date: "4 Nov",
-    tag: "Explainers",
+    tag: "Guide",
     blurb: "Fourteen words you will keep hearing, in the order you will hear them.",
   },
 ];
@@ -392,11 +396,14 @@ export default function DashboardPage() {
           here.
         </p>
       ) : null}
+      {/* For a provider this panel is where the listing is kept, so the button goes
+          to the listing form rather than to the profile: everything about keeping a
+          listing current is in one place, at the side, out of the journey. */}
       <Link
-        href="/dashboard/profile"
+        href={id === "provider" ? "/dashboard/intake" : "/dashboard/profile"}
         className="mt-3 flex min-h-10 w-full items-center justify-center gap-1 rounded-lg border border-plum/30 px-3 py-2 text-sm font-medium text-plum transition-colors hover:bg-plum/10"
       >
-        Add details
+        {id === "provider" ? "Update your listing" : "Add details"}
         <ChevronRight className="h-4 w-4" aria-hidden="true" />
       </Link>
     </section>

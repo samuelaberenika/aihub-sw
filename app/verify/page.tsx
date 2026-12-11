@@ -31,7 +31,7 @@ export default function VerifyPage() {
     <AuthShell>
       <StepProgress step={2} />
 
-      <h1 className="text-3xl font-bold">Check your email</h1>
+      <h1 className="font-display text-3xl font-medium">Check your email</h1>
       <p className="mt-1.5 text-sm leading-relaxed text-ink/80">
         {email ? (
           <>
