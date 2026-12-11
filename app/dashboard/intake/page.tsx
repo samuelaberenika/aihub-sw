@@ -317,7 +317,7 @@ export default function IntakePage() {
           </section>
 
           <section className="rounded-xl border border-plum/20 bg-card p-5">
-            <h2 className="text-sm font-semibold text-ink">What this unlocks</h2>
+            <h2 className="text-sm font-normal text-ink">What this unlocks</h2>
             <ul className="mt-3 flex flex-col gap-2">
               {form.limited.map((line) => (
                 <li key={line} className="flex items-start gap-2 text-sm text-ink/75">
@@ -336,7 +336,7 @@ export default function IntakePage() {
           </section>
 
           <section className="rounded-xl border border-plum/20 bg-card p-5">
-            <h2 className="text-sm font-semibold text-ink">Three outcomes, not two</h2>
+            <h2 className="text-sm font-normal text-ink">Three outcomes, not two</h2>
             <ul className="mt-3 flex flex-col gap-2 text-sm text-ink/75">
               <li>
                 <span className="font-medium text-teal">Green</span> — everything complete, the

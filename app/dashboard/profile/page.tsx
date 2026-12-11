@@ -114,7 +114,7 @@ export default function ProfilePage() {
           aria-labelledby="picture-heading"
           className="rounded-xl border border-plum/20 bg-card p-5"
         >
-          <h2 id="picture-heading" className="text-sm font-semibold text-ink">
+          <h2 id="picture-heading" className="text-sm font-normal text-ink">
             Your picture
           </h2>
           <div className="mt-4 flex flex-col items-center gap-4">
@@ -186,7 +186,7 @@ export default function ProfilePage() {
           aria-labelledby="details-heading"
           className="rounded-xl border border-plum/20 bg-card p-5"
         >
-          <h2 id="details-heading" className="text-sm font-semibold text-ink">
+          <h2 id="details-heading" className="text-sm font-normal text-ink">
             Your details
           </h2>
 
