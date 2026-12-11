@@ -17,6 +17,7 @@ import {
 import { Sidebar, SidebarBody, SidebarLink } from "@/components/ui/sidebar";
 import { Avatar } from "@/components/avatar";
 import { ThemeToggle } from "@/components/theme-toggle";
+import type { AudienceId } from "@/lib/palette";
 import { cn } from "@/lib/utils";
 
 /**
@@ -38,7 +39,7 @@ import { cn } from "@/lib/utils";
  */
 export type NavItem = { label: string; href: string; icon: React.ReactNode };
 
-export function navItems(sections: string[]): NavItem[] {
+export function navItems(sections: string[], audienceId: AudienceId): NavItem[] {
   const icons = [LayoutDashboard, Users, Bookmark, Sparkles, UserCog, FileText];
   const hrefs = [
     "/dashboard",
@@ -50,28 +51,58 @@ export function navItems(sections: string[]): NavItem[] {
     "#blog-heading",
   ];
 
+  const sectionLinks: NavItem[] = sections.map((label, i) => ({
+    label,
+    href: hrefs[i + 1],
+    icon: (() => {
+      const Icon = icons[i + 1] ?? Users;
+      return <Icon className="h-5 w-5" />;
+    })(),
+  }));
+
+  const overview: NavItem = {
+    label: "Overview",
+    href: hrefs[0],
+    icon: <LayoutDashboard className="h-5 w-5" />,
+  };
+
+  const messages: NavItem = {
+    label: "Messages",
+    href: "/dashboard/messages",
+    icon: <MessageSquare className="h-5 w-5" />,
+  };
+
+  /*
+   * The form the Hub asks each kind of member to fill in.
+   *
+   * For a provider this is the same form under a plainer name, and it is the whole
+   * of what "managing a listing" means. The client was specific about this: a
+   * provider wants the same search everyone else has, with one place to keep their
+   * listing up to date, rather than an "update listing" button sitting in the
+   * middle of the journey competing with the box.
+   */
+  const details: NavItem = {
+    label: audienceId === "provider" ? "Manage listing" : "Your details",
+    href: "/dashboard/intake",
+    icon: <ClipboardList className="h-5 w-5" />,
+  };
+
+  /*
+   * It sits directly under the profile, not at the end of the list, because the two
+   * are the same thing seen twice: the profile is the account as it stands, this is
+   * what the Hub still needs from it. Adjacent, the menu reads as one group, and
+   * nobody has to scan past Messages to find the form their listing depends on.
+   * The sections are split around it, so the order still comes from the page.
+   */
+  const profileAt = sectionLinks.findIndex((link) => link.href === "/dashboard/profile");
+  const upToProfile = profileAt === -1 ? sectionLinks.length : profileAt + 1;
+
   return [
-    { label: "Overview", href: hrefs[0], icon: <LayoutDashboard className="h-5 w-5" /> },
-    ...sections.map((label, i) => ({
-      label,
-      href: hrefs[i + 1],
-      icon: (() => {
-        const Icon = icons[i + 1] ?? Users;
-        return <Icon className="h-5 w-5" />;
-      })(),
-    })),
-    {
-      label: "Messages",
-      href: "/dashboard/messages",
-      icon: <MessageSquare className="h-5 w-5" />,
-    },
-    // The form the Hub asks each kind of member to fill in. It sits after the
-    // section links because it is about the account rather than a page you read.
-    {
-      label: "Your details",
-      href: "/dashboard/intake",
-      icon: <ClipboardList className="h-5 w-5" />,
-    },
+    overview,
+    ...sectionLinks.slice(0, upToProfile),
+    details,
+    ...sectionLinks.slice(upToProfile),
+    messages,
     // Sign out is the way off the dashboard. There is no "back to the site": the
     // public pages are somewhere you arrive from, not somewhere to navigate to.
     { label: "Sign out", href: "/login", icon: <LogOut className="h-5 w-5" /> },
@@ -127,6 +158,7 @@ export function AppSidebar({
   open,
   setOpen,
   sections,
+  audienceId,
   name,
   detail,
   avatar,
@@ -135,12 +167,13 @@ export function AppSidebar({
   open: boolean;
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
   sections: string[];
+  audienceId: AudienceId;
   name: string;
   detail: string;
   avatar?: string | null;
   activeHref?: string;
 }) {
-  const links = navItems(sections);
+  const links = navItems(sections, audienceId);
 
   return (
     <Sidebar open={open} setOpen={setOpen}>
