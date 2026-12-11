@@ -15,16 +15,16 @@ import { readDraft } from "@/lib/signup-flow";
  * picture — because none of it exists on the server yet.
  */
 const SECTIONS: Record<AudienceId, string[]> = {
-  business: ["Your matches", "Saved providers", "Recommended", "Your profile", "From the Hub"],
-  provider: ["Your enquiries", "Businesses you kept", "Recommended", "Your profile", "From the Hub"],
+  business: ["Your matches", "Saved providers", "Recommended", "Your profile", "Hub Blog"],
+  provider: ["Your enquiries", "Businesses you kept", "Recommended", "Your profile", "Hub Blog"],
   education: [
     "Placements and projects",
     "Providers you kept",
     "Recommended",
     "Your profile",
-    "From the Hub",
+    "Hub Blog",
   ],
-  curious: ["Simple guides", "Saved", "Recommended", "Your profile", "From the Hub"],
+  curious: ["Simple guides", "Saved", "Recommended", "Your profile", "Hub Blog"],
 };
 
 export function DashboardShell({

@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, Info } from "lucide-react";
+import { CalendarDays, Info, Newspaper } from "lucide-react";
 import { BrandArrow } from "@/components/brand-arrow";
 
 /**
@@ -36,9 +36,12 @@ export function BlogSection({
       <div className="flex items-baseline justify-between gap-3">
         <h2
           id="blog-heading"
-          className={`font-normal tracking-tight text-plum ${compact ? "text-sm" : "text-lg"}`}
+          className={`flex items-center gap-2 font-normal tracking-tight text-plum ${compact ? "text-sm" : "text-lg"}`}
         >
-          From the Hub
+          {/* The newspaper reads as "there is a blog here" at a glance, which a
+              document icon never did. */}
+          <Newspaper className="h-4 w-4 shrink-0" aria-hidden="true" />
+          Hub Blog
         </h2>
         <span className="text-xs font-medium text-ink/60">Example</span>
       </div>
@@ -66,12 +69,18 @@ export function BlogSection({
         ))}
       </ul>
 
-      <div className={`mt-4 grid gap-3 ${compact ? "grid-cols-1" : "sm:grid-cols-3"}`}>
+      {/*
+       * Three short notes as plain items on a rule, rather than three tinted boxes.
+       * They are fixed words, and a border drawn around fixed words is decoration —
+       * the card is kept for the posts above, which each lead somewhere.
+       */}
+      <div
+        className={`mt-5 grid gap-x-6 gap-y-3 border-t border-plum/15 pt-4 ${
+          compact ? "grid-cols-1" : "sm:grid-cols-3"
+        }`}
+      >
         {notes.map((n) => (
-          <div
-            key={n.title}
-            className="flex items-start gap-3 rounded-xl border border-plum/15 bg-pink/40 p-3"
-          >
+          <div key={n.title} className="flex items-start gap-2">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-plum" aria-hidden="true" />
             <span>
               <span className="block text-xs font-semibold uppercase tracking-wide text-plum">
