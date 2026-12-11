@@ -26,7 +26,16 @@ import type { AudienceId } from "@/lib/palette";
  * separate provider type. That is flagged where it arises rather than decided here.
  */
 
-export type IntakeFieldType = "text" | "email" | "tel" | "url" | "select" | "longtext" | "checkbox";
+export type IntakeFieldType =
+  | "text"
+  | "email"
+  | "tel"
+  | "url"
+  | "select"
+  | "longtext"
+  | "checkbox"
+  /** a group of tick boxes, whose answers become tags on the profile */
+  | "checkboxes";
 
 export type IntakeField = {
   id: string;
@@ -64,6 +73,24 @@ const CONDUCT: IntakeField = {
   type: "checkbox",
   required: true,
 };
+
+/**
+ * A group of tick boxes.
+ *
+ * The client asked for these on 10 December, in every member's form: some questions
+ * "are just tick box exercises, because then they become tags as well". They are
+ * deliberately not gates — the rule says so out loud — because their purpose is to
+ * tune what a member is shown, and to turn the free-text interests questions into
+ * something the directory can act on.
+ */
+const TAGS = (id: string, label: string, options: string[]): IntakeField => ({
+  id,
+  label,
+  why: "Each one you tick becomes a tag on your profile. Tags tune what the Hub puts in front of you.",
+  rule: "Nothing to pass — tags shape what you are shown, they do not gate anything.",
+  type: "checkboxes",
+  options,
+});
 
 export const INTAKE: Record<AudienceId, IntakeForm> = {
   // ---------------------------------------------------------------- provider
@@ -154,6 +181,14 @@ export const INTAKE: Record<AudienceId, IntakeForm> = {
             rule: "Document uploaded, or the category is not regulated.",
             type: "text",
           },
+          TAGS("providerTags", "Which of these should the Hub put in front of you?", [
+            "Enquiries from businesses",
+            "Courses and training",
+            "Local events",
+            "Meeting other providers",
+            "Publishing case studies",
+            "Partnering on bids",
+          ]),
           CONDUCT,
         ],
       },
@@ -258,6 +293,14 @@ export const INTAKE: Record<AudienceId, IntakeForm> = {
             options: ["Evaluating now", "In the next six months", "Researching and browsing"],
             required: true,
           },
+          TAGS("businessTags", "What would you like the Hub to send you?", [
+            "Courses and education",
+            "Local events",
+            "Meeting other businesses",
+            "Connecting with AI providers",
+            "Sharing my own products or services",
+            "Case studies",
+          ]),
           {
             id: "noScrape",
             label: "I agree not to scrape, resell or solicit members.",
@@ -338,18 +381,35 @@ export const INTAKE: Record<AudienceId, IntakeForm> = {
         fields: [
           {
             id: "lookingFor",
-            label: "What are you looking for: resources, courses, jobs, mentoring or connections?",
-            why: "Confirms intended use.",
+            label: "What are you looking for?",
+            why: "Confirms intended use, and each one becomes a tag on your profile.",
             rule: "At least one selected.",
-            type: "text",
+            type: "checkboxes",
+            options: [
+              "Resources and reading",
+              "Courses and training",
+              "Jobs and placements",
+              "Mentoring",
+              "Meeting people in the field",
+            ],
             required: true,
           },
           {
             id: "topics",
             label: "Which topics or industries interest you?",
-            why: "Supports matching and recommendations.",
+            why: "Supports matching and recommendations, and becomes tags you can be found by.",
             rule: "At least one selected.",
-            type: "text",
+            type: "checkboxes",
+            options: [
+              "Retail and e-commerce",
+              "Manufacturing",
+              "Health and care",
+              "Creative and media",
+              "Construction and trades",
+              "Food and farming",
+              "Logistics",
+              "Finance and professional services",
+            ],
             required: true,
           },
           CONDUCT,
@@ -372,10 +432,18 @@ export const INTAKE: Record<AudienceId, IntakeForm> = {
         fields: [
           {
             id: "interests",
-            label: "Which topics interest you?",
+            label: "What are you interested in?",
             why: "Helps decide what to put in front of you.",
             rule: "Optional — it only shapes recommendations.",
-            type: "text",
+            type: "checkboxes",
+            options: [
+              "Courses and education",
+              "Local events",
+              "Meeting people",
+              "Connecting with businesses",
+              "Sharing my own products or services",
+              "Reading the guides",
+            ],
           },
           {
             id: "region",
@@ -417,7 +485,10 @@ export type Outcome = {
   canPublish: boolean;
 };
 
-export function outcomeFor(id: AudienceId, answers: Record<string, string | boolean>): Outcome {
+export function outcomeFor(
+  id: AudienceId,
+  answers: Record<string, string | boolean | string[]>,
+): Outcome {
   const missing = allFields(id).filter(
     (f) => f.required && !String(answers[f.id] ?? "").trim(),
   );
