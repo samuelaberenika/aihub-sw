@@ -63,16 +63,14 @@ const HUB_CONTACTS = [
 
 const CONTENT: Record<
   AudienceId,
-  { lead: string; empty: string; feature: Feature; matches: Match[]; rail: Rail }
+  { lead: string; feature: Feature; matches: Match[]; rail: Rail }
 > = {
   business: {
     lead: "Your matches",
-    empty:
-      "A match is one request you made, with what it turned up. Everything you start above appears here, with what has happened since.",
     feature: {
       eyebrow: "Start a match",
       title: "Describe the problem in your own words",
-      hint: "You can describe it in plain English. Nothing is sent to anyone until you choose who to talk to. The Hub makes the introduction and then stays out of it — whatever you agree is between you and them.",
+      hint: "You can describe it in plain English. Nothing is sent to anyone until you choose who to talk to.",
       placeholder:
         "e.g. We need someone to get our product data in order before the busy season, and nobody here has done it before.",
       cta: "Find someone",
@@ -101,13 +99,11 @@ const CONTENT: Record<
         because: "you asked about quoting and two firms like yours are going",
       },
       profilePrompt:
-        "Business name, sector and location are not filled in yet. Adding your problem history improves the matches.",
+        "Business name, sector and location are not filled in yet.",
     },
   },
   provider: {
     lead: "Your enquiries",
-    empty:
-      "An enquiry is a business the Hub matched with you. It reaches you through the Hub, so your address is never handed out, and you see what they asked before you reply.",
     feature: {
       // A provider gets the same box as everybody else. Their listing is not edited
       // from here: it lives under "Manage listing" in the rail. The client's point
@@ -115,7 +111,7 @@ const CONTENT: Record<
       // side kept separate instead of sitting in the middle of the journey.
       eyebrow: "Find work",
       title: "Say what you would like to work on",
-      hint: "You can describe it in plain English. Nothing is sent to anyone until you choose who to talk to. The Hub makes the introduction and then stays out of it — whatever you agree is between you and them.",
+      hint: "You can describe it in plain English. Nothing is sent to anyone until you choose who to talk to.",
       placeholder:
         "e.g. I have a gap in February, and I would rather work with a manufacturer within an hour of Exeter.",
       cta: "Find work",
@@ -144,17 +140,15 @@ const CONTENT: Record<
         because: "three of your enquiries this month were about getting started",
       },
       profilePrompt:
-        "Adding two references and the sectors you work in now means your listing can go live as soon as the Hub's review clears.",
+        "Two references and the sectors you work in, and the listing can go live as soon as the review clears.",
     },
   },
   education: {
     lead: "Placements and projects",
-    empty:
-      "Everything you start above appears here, each one with who has replied and what happens next.",
     feature: {
       eyebrow: "Start a project",
       title: "Say what your students need",
-      hint: "You can describe it in plain English. Nothing is sent to anyone until you choose who to contact. The Hub makes the introduction and then stays out of it — whatever you agree is between you and them.",
+      hint: "You can describe it in plain English. Nothing is sent to anyone until you choose who to talk to.",
       placeholder:
         "e.g. We want someone to talk to Year 12 about what AI does in a real workplace, in March.",
       cta: "Find a partner",
@@ -182,13 +176,11 @@ const CONTENT: Record<
         because: "you asked for speakers who can talk to students without the hype",
       },
       profilePrompt:
-        "Add your institution, the age groups you teach and the subjects you want covered. Better briefs make better matches.",
+        "Add your institution, the age groups you teach and the subjects you want covered.",
     },
   },
   curious: {
     lead: "Simple guides",
-    empty:
-      "A few short, simple pieces on what AI is good at, where it goes wrong, and how to tell the difference. No jargon, and nothing being sold.",
     feature: {
       eyebrow: "Start here",
       title: "Ask the question you have been meaning to ask",
@@ -222,7 +214,7 @@ const CONTENT: Record<
         because: "you read the guide on getting a quote",
       },
       profilePrompt:
-        "You have a light profile — just an email address. Adding what you are curious about tunes what you are shown.",
+        "You have a light profile — just an email address.",
     },
   },
 };
@@ -335,13 +327,6 @@ export default function DashboardPage() {
           </li>
         ))}
       </ul>
-
-      {/* the empty state a brand-new account needs */}
-      {loaded ? (
-        <p className="mt-4 rounded-xl border border-dashed border-plum/30 p-4 text-sm text-ink/70">
-          {content.empty}
-        </p>
-      ) : null}
     </section>
   );
 

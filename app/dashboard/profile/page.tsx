@@ -108,11 +108,6 @@ export default function ProfilePage() {
       <h1 className="font-display text-2xl font-normal tracking-tight text-plum [text-wrap:balance]">
         Your profile
       </h1>
-      <p className="mt-1 max-w-2xl text-sm text-ink/70">
-        Your picture and your details in one place — what people see when they are matched with you,
-        and what the Hub uses to decide what to recommend. Saved in this browser, on this device:
-        the account store is not built yet, and this page will say so until it is.
-      </p>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
         {/* the picture */}
@@ -175,8 +170,7 @@ Your picture
                   ) : null}
                 </div>
                 <p className="text-center text-xs text-ink/60">
-                  You choose which part of it becomes the circle. It is shrunk to 256 pixels before
-                  it is saved.
+                  You choose which part of it becomes the circle.
                 </p>
               </>
             )}
@@ -268,11 +262,6 @@ Your details
             <label htmlFor="reason" className="text-sm font-medium text-ink">
               Why you are here
             </label>
-            <p className="mt-0.5 text-xs text-ink/60">
-              This is the one that changes what you are shown. Say what you are hoping the Hub will
-              help with, in your own words — the events, guides and people you are recommended come
-              from it.
-            </p>
             <textarea
               id="reason"
               rows={3}

@@ -103,17 +103,6 @@ export function MainFeature({
             <BrandArrow />
           </button>
         </div>
-
-        {/* What a match is, said in the one place somebody is about to start one.
-            The client read "matches" on their own dashboard and could not tell what
-            it meant: what comes back first is information, and the match is the
-            person you end up talking to. A sentence here is cheaper than a glossary
-            later, and this replaces a "Start a message" link that meant nothing to
-            anyone who had not already had the process explained to them. */}
-        <p className="mt-5 max-w-lg text-xs text-ink/60">
-          What comes back first is information, not a match. A match is the person you end up
-          talking to — the Hub makes the introduction and then stays out of it.
-        </p>
       </div>
     </section>
   );
