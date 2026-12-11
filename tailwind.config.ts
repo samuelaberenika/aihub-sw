@@ -34,6 +34,9 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["var(--font-dm-sans)", "system-ui", "sans-serif"],
+        // display headings only: page titles and the headline on the main feature.
+        // The body stays in the sans, which is what the brand sheet specifies.
+        display: ["var(--font-display)", "Georgia", "Times New Roman", "serif"],
       },
     },
   },

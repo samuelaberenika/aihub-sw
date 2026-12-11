@@ -1,15 +1,34 @@
 import type { Metadata } from "next";
-import { DM_Sans } from "next/font/google";
+import { DM_Sans, Newsreader } from "next/font/google";
 import "./globals.css";
 
 /**
- * The Hub's typeface, downloaded at build time and exposed as a CSS variable that
- * tailwind.config.ts reads. Loading it here means every page uses one font file
- * instead of each screen fetching its own.
+ * The Hub's text typeface, downloaded at build time and exposed as a CSS variable
+ * that tailwind.config.ts reads. Loading it here means every page uses one font
+ * file instead of each screen fetching its own.
  */
 const dmSans = DM_Sans({
   subsets: ["latin"],
   variable: "--font-dm-sans",
+  display: "swap",
+});
+
+/**
+ * The serif, used for display headings only.
+ *
+ * The client's brand sheet puts a serif in this role and names it — Late Serif
+ * Variable, from the Character Type foundry. That is a retail face we cannot load,
+ * so Newsreader stands in for it: a contemporary text serif that carries the same
+ * warmth, which is the point of the change they asked for. Headings in a serif are
+ * the difference between a platform and a product page.
+ *
+ * Swapping in the real face is a one-line change here, once the client supplies the
+ * webfont files and their licence. Nothing else needs to move, because every display
+ * heading reads the same variable.
+ */
+const displaySerif = Newsreader({
+  subsets: ["latin"],
+  variable: "--font-display",
   display: "swap",
 });
 
@@ -43,7 +62,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     // suppressHydrationWarning: the class list on <html> is set before React
     // hydrates, deliberately, so a difference there is expected rather than a bug
-    <html lang="en-GB" className={dmSans.variable} suppressHydrationWarning>
+    <html
+      lang="en-GB"
+      className={`${dmSans.variable} ${displaySerif.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

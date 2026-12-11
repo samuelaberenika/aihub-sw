@@ -31,7 +31,7 @@ export default function ChoosePage() {
     <AuthShell>
       <StepProgress step={3} />
 
-      <h1 className="text-3xl font-bold">Choose your path</h1>
+      <h1 className="font-display text-3xl font-medium">Choose your path</h1>
       <p className="mt-1.5 text-sm text-ink/80">
         Pick the one that fits you best. You can always change it later.
       </p>

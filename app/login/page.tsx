@@ -46,7 +46,7 @@ export default function LoginPage() {
 
   return (
     <AuthShell>
-      <h1 className="text-3xl font-bold">Welcome back</h1>
+      <h1 className="font-display text-3xl font-medium">Welcome back</h1>
       <p className="mt-1 text-sm text-ink/80">Log in to your Hub account.</p>
 
       <div className="mt-6">
