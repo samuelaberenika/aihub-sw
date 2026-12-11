@@ -78,6 +78,34 @@ export function writeAvatar(dataUrl: string | null): void {
   write(KEYS.avatar, dataUrl);
 }
 
+/**
+ * The picture as it was chosen, kept for editing.
+ *
+ * The avatar is a 256px circle, which is the right size for a circle and the wrong
+ * size to edit from — opening the editor on it would mean cropping a crop, and
+ * applying a filter to it would stack the filter on one already baked in. This holds
+ * the picture before any of that: fit inside 1024px, a few hundred kilobytes, which
+ * the browser's store can hold beside the avatar.
+ */
+export const PICTURE_SOURCE_KEY = "aihub.dashboard.picture-source";
+
+export function readPictureSource(): string | null {
+  const stored = read<string | null>(PICTURE_SOURCE_KEY, null);
+  return typeof stored === "string" && stored.startsWith("data:image/") ? stored : null;
+}
+
+export function writePictureSource(dataUrl: string | null): void {
+  if (dataUrl === null) {
+    try {
+      window.localStorage.removeItem(PICTURE_SOURCE_KEY);
+    } catch {
+      /* nothing to do */
+    }
+    return;
+  }
+  write(PICTURE_SOURCE_KEY, dataUrl);
+}
+
 export type Profile = {
   displayName: string;
   organisation: string;
