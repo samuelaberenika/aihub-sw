@@ -316,9 +316,17 @@ export default function IntakePage() {
             ) : null}
           </section>
 
-          <section className="rounded-xl border border-plum/20 bg-card p-5">
+          {/*
+           * Plain prose, not cards.
+           *
+           * Both of these read the same way every time, so neither needs the raised
+           * surface that marks the parts which change: the outcome above, and the form
+           * beside them. A hairline separates them and does the whole job. Reserve the
+           * card for things somebody can act on or that will differ on the next visit.
+           */}
+          <div className="border-t border-plum/15 pt-5">
             <h2 className="text-sm font-normal text-ink">What this unlocks</h2>
-            <ul className="mt-3 flex flex-col gap-2">
+            <ul className="mt-2 flex flex-col gap-2">
               {form.limited.map((line) => (
                 <li key={line} className="flex items-start gap-2 text-sm text-ink/75">
                   <span
@@ -329,15 +337,15 @@ export default function IntakePage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-xs text-ink/60">
+            <p className="mt-2 text-xs text-ink/60">
               A business that signs up free is never held up for company checks — reading is
               open from the start. Only the parts that need a verified business wait.
             </p>
-          </section>
+          </div>
 
-          <section className="rounded-xl border border-plum/20 bg-card p-5">
+          <div className="border-t border-plum/15 pt-5">
             <h2 className="text-sm font-normal text-ink">Three outcomes, not two</h2>
-            <ul className="mt-3 flex flex-col gap-2 text-sm text-ink/75">
+            <ul className="mt-2 flex flex-col gap-2 text-sm text-ink/75">
               <li>
                 <span className="font-medium text-teal">Green</span> — everything complete, the
                 Hub&apos;s checks pass: published automatically, and the team is told.
@@ -352,11 +360,11 @@ export default function IntakePage() {
                 prohibited offer: refused with a reason and a route to appeal.
               </li>
             </ul>
-            <p className="mt-3 text-xs text-ink/60">
+            <p className="mt-2 text-xs text-ink/60">
               Only green and amber can come out of a form. Red comes from a check the Hub runs,
               which is why this page never shows it.
             </p>
-          </section>
+          </div>
 
           <p className="text-xs text-ink/60">
             Not the right set of questions?{" "}
