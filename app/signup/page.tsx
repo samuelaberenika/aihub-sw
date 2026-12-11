@@ -50,7 +50,7 @@ export default function SignUpPage() {
     <AuthShell>
       <StepProgress step={1} />
 
-      <h1 className="font-display text-3xl font-medium">Create your account</h1>
+      <h1 className="font-display text-3xl font-normal">Create your account</h1>
       <p className="mt-1 text-sm text-ink/80">Free to join. No payment details needed.</p>
 
       <div className="mt-6">

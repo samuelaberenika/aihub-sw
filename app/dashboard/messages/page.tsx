@@ -111,7 +111,7 @@ export default function MessagesPage() {
 
   return (
     <DashboardShell activeHref="/dashboard/messages">
-      <h1 className="font-display text-2xl font-medium tracking-tight text-plum [text-wrap:balance]">
+      <h1 className="font-display text-2xl font-normal tracking-tight text-plum [text-wrap:balance]">
         Messages
       </h1>
       <p className="mt-1 max-w-2xl text-sm text-ink/70">

@@ -218,7 +218,7 @@ export default function IntakePage() {
 
   return (
     <DashboardShell activeHref="/dashboard/intake">
-      <h1 className="font-display text-2xl font-medium tracking-tight text-plum [text-wrap:balance]">
+      <h1 className="font-display text-2xl font-normal tracking-tight text-plum [text-wrap:balance]">
         {form.title}
       </h1>
       <p className="mt-1 max-w-3xl text-sm text-ink/70">{form.intro}</p>
