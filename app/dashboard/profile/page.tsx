@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Contact, ImagePlus, Trash2 } from "lucide-react";
+import { Camera, Check, Contact } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { ImageCropper, type CropRect } from "@/components/image-cropper";
@@ -120,18 +120,13 @@ export default function ProfilePage() {
           Your details
         </h2>
 
-        {/* the picture, at the top of the same card as the fields */}
-        <div className="mt-4 flex flex-wrap items-center gap-4 border-b border-plum/10 pb-5">
-          <Avatar
-            src={avatar}
-            name={profile.displayName || "Your account"}
-            size={72}
-            className={
-              avatar
-                ? "h-[72px] w-[72px] rounded-full object-cover outline outline-1 -outline-offset-1 outline-black/10"
-                : "flex h-[72px] w-[72px] items-center justify-center rounded-full bg-action text-2xl font-semibold text-white"
-            }
-          />
+        {/*
+         * The circle is the control. Clicking the picture is the obvious way to
+         * change the picture, so the camera badge sits on it and the button that used
+         * to be beside it is gone — which is what frees the space for the fields to
+         * sit alongside instead of underneath.
+         */}
+        <div className="mt-4 flex flex-wrap items-start gap-5 border-b border-plum/10 pb-5">
           <input
             ref={fileInput}
             id="picture"
@@ -140,32 +135,94 @@ export default function ProfilePage() {
             className="sr-only"
             onChange={(e) => choosePicture(e.target.files?.[0])}
           />
-          <div className="min-w-0 flex-1">
-            <span className="block text-sm text-ink">
-              {avatar ? "Your picture is set." : "No picture yet."}
-            </span>
-            <span className="block text-xs text-ink/60">
-              You choose which part of it becomes the circle.
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col items-center gap-2">
             <label
               htmlFor="picture"
-              className="flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-action px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-action/90 active:scale-[0.96] motion-reduce:transition-none"
+              title={avatar ? "Change your picture" : "Choose a picture"}
+              className="group relative block cursor-pointer rounded-full focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-plum"
             >
-              <ImagePlus className="h-4 w-4" aria-hidden="true" />
-              {avatar ? "Change" : "Choose a picture"}
+              <Avatar
+                src={avatar}
+                name={profile.displayName || "Your account"}
+                size={88}
+                className={
+                  avatar
+                    ? "h-[88px] w-[88px] rounded-full object-cover outline outline-1 -outline-offset-1 outline-black/10"
+                    : "flex h-[88px] w-[88px] items-center justify-center rounded-full bg-action text-2xl font-semibold text-white"
+                }
+              />
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-0.5 -right-0.5 flex h-7 w-7 items-center justify-center rounded-full border-2 border-card bg-action text-white transition-transform group-hover:scale-110 motion-reduce:transition-none"
+              >
+                <Camera className="h-3.5 w-3.5" />
+              </span>
+              {/* the circle is the label for the file input, so the name a screen
+                  reader announces comes from here */}
+              <span className="sr-only">
+                {avatar ? "Change your picture" : "Choose a picture"}
+              </span>
             </label>
             {avatar ? (
               <button
                 type="button"
                 onClick={clearPicture}
-                className="flex min-h-10 items-center justify-center gap-2 rounded-lg border border-plum/30 px-4 py-2 text-sm font-medium text-plum transition-colors hover:bg-plum/10"
+                className="text-xs font-medium text-plum underline underline-offset-4"
               >
-                <Trash2 className="h-4 w-4" aria-hidden="true" />
                 Remove
               </button>
             ) : null}
+          </div>
+
+          <div className="grid min-w-[260px] flex-1 gap-4 pb-1 sm:grid-cols-2">
+            <div>
+              <label htmlFor="displayName" className="text-sm font-medium text-ink">
+                Display name
+              </label>
+              <input
+                id="displayName"
+                value={profile.displayName}
+                onChange={(e) => set("displayName")(e.target.value)}
+                placeholder="How your name appears"
+                className={field}
+              />
+            </div>
+            <div>
+              <label htmlFor="organisation" className="text-sm font-medium text-ink">
+                Organisation
+              </label>
+              <input
+                id="organisation"
+                value={profile.organisation}
+                onChange={(e) => set("organisation")(e.target.value)}
+                placeholder="Your business, or your own name if you work alone"
+                className={field}
+              />
+            </div>
+            <div>
+              <label htmlFor="sector" className="text-sm font-medium text-ink">
+                Sector
+              </label>
+              <input
+                id="sector"
+                value={profile.sector}
+                onChange={(e) => set("sector")(e.target.value)}
+                placeholder="e.g. manufacturing, retail, education"
+                className={field}
+              />
+            </div>
+            <div>
+              <label htmlFor="location" className="text-sm font-medium text-ink">
+                Location
+              </label>
+              <input
+                id="location"
+                value={profile.location}
+                onChange={(e) => set("location")(e.target.value)}
+                placeholder="Town or city, or “remote”"
+                className={field}
+              />
+            </div>
           </div>
         </div>
         {error ? (
@@ -173,57 +230,6 @@ export default function ProfilePage() {
             {error}
           </p>
         ) : null}
-
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="displayName" className="text-sm font-medium text-ink">
-              Display name
-            </label>
-            <input
-              id="displayName"
-              value={profile.displayName}
-              onChange={(e) => set("displayName")(e.target.value)}
-              placeholder="How your name appears"
-              className={field}
-            />
-          </div>
-          <div>
-            <label htmlFor="organisation" className="text-sm font-medium text-ink">
-              Organisation
-            </label>
-            <input
-              id="organisation"
-              value={profile.organisation}
-              onChange={(e) => set("organisation")(e.target.value)}
-              placeholder="Your business, or your own name if you work alone"
-              className={field}
-            />
-          </div>
-          <div>
-            <label htmlFor="sector" className="text-sm font-medium text-ink">
-              Sector
-            </label>
-            <input
-              id="sector"
-              value={profile.sector}
-              onChange={(e) => set("sector")(e.target.value)}
-              placeholder="e.g. manufacturing, retail, education"
-              className={field}
-            />
-          </div>
-          <div>
-            <label htmlFor="location" className="text-sm font-medium text-ink">
-              Location
-            </label>
-            <input
-              id="location"
-              value={profile.location}
-              onChange={(e) => set("location")(e.target.value)}
-              placeholder="Town or city, or “remote”"
-              className={field}
-            />
-          </div>
-        </div>
 
         <div className="mt-4">
           <label htmlFor="about" className="text-sm font-medium text-ink">
