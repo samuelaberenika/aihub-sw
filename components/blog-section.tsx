@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowUpRight, CalendarDays, Info } from "lucide-react";
+import { CalendarDays, Info } from "lucide-react";
+import { BrandArrow } from "@/components/brand-arrow";
 
 /**
  * The blog and the other information, directly under the main feature.
@@ -59,7 +60,7 @@ export function BlogSection({
               className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-plum underline underline-offset-4"
             >
               Read it
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <BrandArrow />
             </a>
           </li>
         ))}

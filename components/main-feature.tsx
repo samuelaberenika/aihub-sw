@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
+import { BrandArrow } from "@/components/brand-arrow";
 import { DotPattern } from "@/components/ui/dot-pattern";
 import { cn } from "@/lib/utils";
 
@@ -99,7 +100,7 @@ export function MainFeature({
             className="flex items-center gap-1 text-sm font-medium text-plum underline underline-offset-4"
           >
             {secondary}
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <BrandArrow />
           </button>
         </div>
 

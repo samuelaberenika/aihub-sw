@@ -24,7 +24,7 @@ const SECTIONS: Record<AudienceId, string[]> = {
     "Your profile",
     "From the Hub",
   ],
-  curious: ["Plain-English guides", "Saved", "Recommended", "Your profile", "From the Hub"],
+  curious: ["Simple guides", "Saved", "Recommended", "Your profile", "From the Hub"],
 };
 
 export function DashboardShell({

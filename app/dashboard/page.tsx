@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CalendarDays, ChevronRight, Sparkles } from "lucide-react";
+import { CalendarDays, Sparkles } from "lucide-react";
+import { BrandArrow } from "@/components/brand-arrow";
 import { BlogSection } from "@/components/blog-section";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { MainFeature } from "@/components/main-feature";
@@ -179,9 +180,9 @@ const CONTENT: Record<
     },
   },
   curious: {
-    lead: "Plain-English guides",
+    lead: "Simple guides",
     empty:
-      "A few short, plain-English pieces on what AI is good at, where it goes wrong, and how to tell the difference. No jargon, and nothing being sold.",
+      "A few short, simple pieces on what AI is good at, where it goes wrong, and how to tell the difference. No jargon, and nothing being sold.",
     feature: {
       eyebrow: "Start here",
       title: "Ask the question you have been meaning to ask",
@@ -212,7 +213,7 @@ const CONTENT: Record<
       recommendation: {
         label: "Worth a look",
         title: "“Quotes without the evenings” workshop · 4 Dec",
-        because: "you read the explainer on getting a quote",
+        because: "you read the guide on getting a quote",
       },
       profilePrompt:
         "You have a light profile — just an email address. Adding what you are curious about tunes what you are shown.",
@@ -404,7 +405,7 @@ export default function DashboardPage() {
         className="mt-3 flex min-h-10 w-full items-center justify-center gap-1 rounded-lg border border-plum/30 px-3 py-2 text-sm font-medium text-plum transition-colors hover:bg-plum/10"
       >
         {id === "provider" ? "Update your listing" : "Add details"}
-        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+        <BrandArrow className="h-4 w-4" />
       </Link>
     </section>
   );
