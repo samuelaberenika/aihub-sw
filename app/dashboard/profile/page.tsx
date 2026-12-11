@@ -7,11 +7,15 @@ import { DashboardShell } from "@/components/dashboard-shell";
 import { ImageCropper, type CropRect } from "@/components/image-cropper";
 import { ListingForm } from "@/components/listing-form";
 import {
+  DEFAULT_OPS,
   EMPTY_PROFILE,
   cropToDataUrl,
   readAvatar,
+  readPictureSource,
   readProfile,
+  renderPicture,
   writeAvatar,
+  writePictureSource,
   writeProfile,
   type Profile,
 } from "@/lib/dashboard-prefs";
@@ -57,7 +61,7 @@ export default function ProfilePage() {
     window.setTimeout(() => setSaved(false), 3000);
   };
 
-  const choosePicture = (file: File | undefined) => {
+  const choosePicture = async (file: File | undefined) => {
     if (!file) return;
     setError(null);
     if (!file.type.startsWith("image/")) {
@@ -65,7 +69,29 @@ export default function ProfilePage() {
       return;
     }
     // an object URL, so the cropper can show the file without loading it twice
-    setPending({ src: URL.createObjectURL(file), name: file.name });
+    const url = URL.createObjectURL(file);
+    setPending({ src: url, name: file.name });
+    try {
+      // and a copy of the whole picture, so Edit later starts from this rather than
+      // from the 256px circle the avatar ends up as
+      writePictureSource(await renderPicture(url, DEFAULT_OPS, 1024));
+    } catch {
+      // the picture still works this time; there is just nothing to edit from later
+    }
+  };
+
+  /*
+   * Editing the picture that is already there.
+   *
+   * It opens on the copy kept when the picture was chosen, so the crop is not applied
+   * twice and a filter can be swapped rather than stacked on the one already in it.
+   * If there is no copy — a picture set before this existed — the avatar is used, and
+   * the cropper says so by being what it is.
+   */
+  const editPicture = () => {
+    const source = readPictureSource() ?? avatar;
+    if (!source) return;
+    setPending({ src: source, name: "your picture" });
   };
 
   // the source comes back with the rectangle: if the picture was turned, the crop
@@ -95,6 +121,7 @@ export default function ProfilePage() {
     if (pending) URL.revokeObjectURL(pending.src);
     setPending(null);
     writeAvatar(null);
+    writePictureSource(null);
     setAvatar(null);
     if (fileInput.current) fileInput.current.value = "";
   };
@@ -157,13 +184,22 @@ export default function ProfilePage() {
               </span>
             </label>
             {avatar ? (
-              <button
-                type="button"
-                onClick={clearPicture}
-                className="text-xs font-medium text-plum underline underline-offset-4"
-              >
-                Remove
-              </button>
+              <span className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={editPicture}
+                  className="text-xs font-medium text-plum underline underline-offset-4"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={clearPicture}
+                  className="text-xs font-medium text-plum underline underline-offset-4"
+                >
+                  Remove
+                </button>
+              </span>
             ) : null}
           </div>
 
