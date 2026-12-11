@@ -405,7 +405,7 @@ export default function DashboardPage() {
         className="mt-3 flex min-h-10 w-full items-center justify-center gap-1 rounded-lg border border-plum/30 px-3 py-2 text-sm font-medium text-plum transition-colors hover:bg-plum/10"
       >
         {id === "provider" ? "Update your listing" : "Add details"}
-        <BrandArrow className="h-4 w-4" />
+        <BrandArrow className="h-[13px] w-[13px]" />
       </Link>
     </section>
   );
