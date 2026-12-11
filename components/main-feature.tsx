@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { ArrowRight, MessageSquare, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { DotPattern } from "@/components/ui/dot-pattern";
 import { cn } from "@/lib/utils";
 
@@ -68,7 +67,7 @@ export function MainFeature({
         </span>
         <h2
           id="main-feature-heading"
-          className="mt-4 text-3xl font-semibold tracking-tight text-ink sm:text-4xl"
+          className="mt-4 font-display text-3xl font-medium tracking-tight text-ink sm:text-4xl"
         >
           {title}
         </h2>
@@ -102,14 +101,18 @@ export function MainFeature({
             {secondary}
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
-          <Link
-            href="/dashboard/messages"
-            className="flex items-center gap-1 text-sm font-medium text-plum underline underline-offset-4"
-          >
-            Start a message
-            <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
         </div>
+
+        {/* What a match is, said in the one place somebody is about to start one.
+            The client read "matches" on their own dashboard and could not tell what
+            it meant: what comes back first is information, and the match is the
+            person you end up talking to. A sentence here is cheaper than a glossary
+            later, and this replaces a "Start a message" link that meant nothing to
+            anyone who had not already had the process explained to them. */}
+        <p className="mt-5 max-w-lg text-xs text-ink/60">
+          What comes back first is information, not a match. A match is the person you end up
+          talking to — the Hub makes the introduction and then stays out of it.
+        </p>
       </div>
     </section>
   );
