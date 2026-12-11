@@ -284,7 +284,7 @@ export default function MessagesPage() {
             <h2 id="threads-heading" className="text-sm font-semibold text-ink">
               Conversations
             </h2>
-            <span className="mt-1 block text-xs font-medium text-ink/60">Sample content</span>
+            <span className="mt-1 block text-xs font-medium text-ink/60">Example</span>
             <ul className="mt-3 flex flex-col gap-3">
               {THREADS.map((t) => (
                 <li key={t.subject} className="border-t border-plum/10 pt-3 first:border-0 first:pt-0">

@@ -221,7 +221,7 @@ const CONTENT: Record<
   },
 };
 
-/** The Hub's writing. Sample content: the panels are built, the words are theirs. */
+/** The Hub's writing. Examples: the panels are built, the words are theirs. */
 const POSTS = [
   {
     title: "What the Hub means by “verified”",
@@ -293,7 +293,7 @@ export default function DashboardPage() {
         <h1 id="matches-heading" className="text-lg font-semibold tracking-tight text-plum">
           {content.lead}
         </h1>
-        <span className="text-xs font-medium text-ink/60">Sample content</span>
+        <span className="text-xs font-medium text-ink/60">Example</span>
       </div>
 
       <ul className="mt-4 flex flex-col gap-4">
