@@ -73,17 +73,14 @@ export function navItems(sections: string[], audienceId: AudienceId): NavItem[] 
   };
 
   /*
-   * The form the Hub asks each kind of member to fill in.
-   *
-   * For a provider this is the same form under a plainer name, and it is the whole
-   * of what "managing a listing" means. The client was specific about this: a
-   * provider wants the same search everyone else has, with one place to keep their
-   * listing up to date, rather than an "update listing" button sitting in the
-   * middle of the journey competing with the box.
+   * The Hub's questions for this kind of member. They are a section of the profile
+   * now, so this link is an anchor rather than a page: for a provider it is the
+   * listing, for everybody else it is the short form, and both live under the same
+   * heading.
    */
   const details: NavItem = {
     label: audienceId === "provider" ? "Manage listing" : "Your details",
-    href: "/dashboard/intake",
+    href: "/dashboard/profile#listing",
     icon: <ClipboardList className="h-5 w-5" />,
   };
 
