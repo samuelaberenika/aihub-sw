@@ -64,7 +64,7 @@ export const audiences: Audience[] = [
     id: "curious",
     label: "Curious",
     summary: "Light profile",
-    detail: "Plain-English explainers and local news.",
+    detail: "Simple guides and local news.",
     tone: "yellow",
     needsReview: false,
   },
