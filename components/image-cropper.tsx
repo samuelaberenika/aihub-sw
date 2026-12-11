@@ -66,6 +66,7 @@ export function ImageCropper({
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [busy, setBusy] = useState(false);
   const drag = useRef<{ px: number; py: number; ox: number; oy: number } | null>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
 
@@ -107,6 +108,28 @@ export function ImageCropper({
   useEffect(() => {
     setOffset({ x: 0, y: 0 });
   }, [workingSrc]);
+
+  /*
+   * The wheel zooms, and so does a trackpad pinch — the browser reports a pinch as a
+   * wheel event with ctrlKey set, so one handler covers both. It only applies while
+   * the pointer is over the picture, so the dialog still scrolls normally everywhere
+   * else, and it stops the default scroll while it is zooming.
+   *
+   * The listener is attached by hand rather than with React's onWheel because React
+   * registers wheel handlers as passive: a passive handler is not allowed to prevent
+   * the page scrolling, which is the one thing this needs to do.
+   */
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const step = event.deltaY < 0 ? 1.08 : 1 / 1.08;
+      setZoom((current) => Math.min(MAX_ZOOM, Math.max(1, current * step)));
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
 
   // Escape closes, and focus moves into the card so a keyboard user is not left
   // behind the overlay.
@@ -237,8 +260,8 @@ export function ImageCropper({
             <div>
               <h2 className="font-sans text-base font-semibold text-ink">Edit your picture</h2>
               <p className="mt-0.5 text-xs text-ink/70">
-                Drag to move, use the sliders to zoom, turn and light it. Position it
-                however you like — then click on it and use the arrow keys to nudge it.
+                Drag to move it, scroll over the picture to zoom, or use the sliders to turn
+                and light it. Then click on it and nudge it with the arrow keys.
               </p>
             </div>
             <button
@@ -256,9 +279,10 @@ export function ImageCropper({
             <div className="flex flex-col items-center gap-2">
               <div className="overflow-hidden rounded-[36px]">
                 <div
+                  ref={stage}
                   tabIndex={0}
                   role="application"
-                  aria-label="Picture position. Drag with a pointer, or use the arrow keys to nudge."
+                  aria-label="Picture position. Drag with a pointer, scroll to zoom, or use the arrow keys to nudge."
                   onPointerDown={onPointerDown}
                   onPointerMove={onPointerMove}
                   onPointerUp={onPointerUp}
