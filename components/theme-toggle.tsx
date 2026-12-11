@@ -32,7 +32,14 @@ export function applyTheme(theme: Theme) {
   }
 }
 
-export function ThemeToggle({ compact = false }: { compact?: boolean }) {
+export function ThemeToggle({
+  compact = false,
+  outlined = false,
+}: {
+  compact?: boolean;
+  /** Puts a border and a card background behind the icon, for pages with no rail. */
+  outlined?: boolean;
+}) {
   const [theme, setTheme] = useState<Theme>("light");
   const [ready, setReady] = useState(false);
 
@@ -60,6 +67,7 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
         // hidden until the real value is known, so it never renders the wrong icon
         className={cn(
           "flex h-10 w-10 items-center justify-center rounded-lg text-ink transition-colors hover:bg-plum/10",
+          outlined && "border border-plum/25 bg-card shadow-sm hover:border-plum/45",
           !ready && "invisible",
         )}
       >
