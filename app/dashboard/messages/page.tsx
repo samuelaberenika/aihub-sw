@@ -2,7 +2,16 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Check, FileText, Paperclip, Send, X } from "lucide-react";
+import {
+  Check,
+  FileText,
+  MessagesSquare,
+  Paperclip,
+  PenLine,
+  Send,
+  Users,
+  X,
+} from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { DashboardShell } from "@/components/dashboard-shell";
 import {
@@ -124,8 +133,9 @@ export default function MessagesPage() {
           aria-labelledby="compose-heading"
           className="rounded-xl border border-plum/20 bg-card p-5"
         >
-          <h2 id="compose-heading" className="text-sm font-normal text-ink">
-            New message
+          <h2 id="compose-heading" className="text-sm flex items-center gap-2 font-sans font-semibold text-ink">
+            <PenLine className="h-4 w-4 shrink-0" aria-hidden="true" />
+New message
           </h2>
 
           <div className="mt-4">
@@ -254,8 +264,9 @@ export default function MessagesPage() {
             aria-labelledby="people-heading"
             className="rounded-xl border border-plum/20 bg-card p-5"
           >
-            <h2 id="people-heading" className="text-sm font-normal text-ink">
-              People you can message
+            <h2 id="people-heading" className="text-sm flex items-center gap-2 font-sans font-semibold text-ink">
+              <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
+People you can message
             </h2>
             <ul className="mt-3 flex flex-col gap-3">
               {PEOPLE.map((p) => (
@@ -281,8 +292,9 @@ export default function MessagesPage() {
             aria-labelledby="threads-heading"
             className="rounded-xl border border-plum/20 bg-card p-5"
           >
-            <h2 id="threads-heading" className="text-sm font-normal text-ink">
-              Conversations
+            <h2 id="threads-heading" className="text-sm flex items-center gap-2 font-sans font-semibold text-ink">
+              <MessagesSquare className="h-4 w-4 shrink-0" aria-hidden="true" />
+Conversations
             </h2>
             <span className="mt-1 block text-xs font-medium text-ink/60">Example</span>
             <ul className="mt-3 flex flex-col gap-3">

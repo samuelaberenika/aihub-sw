@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, Info, Newspaper } from "lucide-react";
+import { CalendarClock, CalendarDays, Info, Newspaper, ShieldCheck } from "lucide-react";
 import { BrandArrow } from "@/components/brand-arrow";
 
 /**
@@ -28,6 +28,17 @@ export function BlogSection({
   compact?: boolean;
   className?: string;
 }) {
+  /*
+   * Each note gets the mark of what it is — a date, a thing to read, a rule the Hub
+   * keeps — rather than three information marks in a row, which is what three of the
+   * same icon amounts to saying nothing three times.
+   */
+  const noteIcons: Record<string, React.ComponentType<{ className?: string }>> = {
+    "Coming up": CalendarClock,
+    "How it works": Info,
+    "Your account": ShieldCheck,
+  };
+
   return (
     <section
       aria-labelledby="blog-heading"
@@ -56,7 +67,7 @@ export function BlogSection({
                 {p.tag}
               </span>
             </div>
-            <h3 className="mt-2 text-base font-normal text-ink">{p.title}</h3>
+            <h3 className="mt-2 font-sans text-base font-semibold text-ink">{p.title}</h3>
             <p className="mt-1.5 text-sm text-ink/75">{p.blurb}</p>
             <a
               href="#blog-heading"
@@ -79,9 +90,11 @@ export function BlogSection({
           compact ? "grid-cols-1" : "sm:grid-cols-3"
         }`}
       >
-        {notes.map((n) => (
+        {notes.map((n) => {
+          const NoteIcon = noteIcons[n.label] ?? Info;
+          return (
           <div key={n.title} className="flex items-start gap-2">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-plum" aria-hidden="true" />
+            <NoteIcon className="mt-0.5 h-4 w-4 shrink-0 text-plum" aria-hidden="true" />
             <span>
               <span className="block text-xs font-semibold uppercase tracking-wide text-plum">
                 {n.label}
@@ -89,7 +102,8 @@ export function BlogSection({
               <span className="mt-0.5 block text-sm text-ink">{n.title}</span>
             </span>
           </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

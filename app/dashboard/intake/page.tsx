@@ -2,7 +2,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, Check, FileText, Info, Send } from "lucide-react";
+import {
+  AlertTriangle,
+  Check,
+  FileText,
+  Info,
+  ListChecks,
+  LockOpen,
+  Send,
+} from "lucide-react";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { INTAKE, outcomeFor, type IntakeField } from "@/lib/intake";
 import { audienceById, type AudienceId } from "@/lib/palette";
@@ -325,7 +333,8 @@ export default function IntakePage() {
            * card for things somebody can act on or that will differ on the next visit.
            */}
           <div className="border-t border-plum/15 pt-5">
-            <h2 className="text-sm font-normal text-ink">What this unlocks</h2>
+            <h2 className="text-sm flex items-center gap-2 font-normal text-ink"><LockOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+What this unlocks</h2>
             <ul className="mt-2 flex flex-col gap-2">
               {form.limited.map((line) => (
                 <li key={line} className="flex items-start gap-2 text-sm text-ink/75">
@@ -344,7 +353,8 @@ export default function IntakePage() {
           </div>
 
           <div className="border-t border-plum/15 pt-5">
-            <h2 className="text-sm font-normal text-ink">Three outcomes, not two</h2>
+            <h2 className="text-sm flex items-center gap-2 font-normal text-ink"><ListChecks className="h-4 w-4 shrink-0" aria-hidden="true" />
+Three outcomes, not two</h2>
             <ul className="mt-2 flex flex-col gap-2 text-sm text-ink/75">
               <li>
                 <span className="font-medium text-teal">Green</span> — everything complete, the

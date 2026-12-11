@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CalendarDays, Sparkles } from "lucide-react";
+import {
+  Bookmark,
+  CalendarDays,
+  Sparkles,
+  UserCog,
+  Users,
+} from "lucide-react";
 import { BrandArrow } from "@/components/brand-arrow";
 import { BlogSection } from "@/components/blog-section";
 import { DashboardShell } from "@/components/dashboard-shell";
@@ -290,7 +296,11 @@ export default function DashboardPage() {
       className={inRail("matches") ? "" : "mt-6"}
     >
       <div className="flex items-baseline justify-between gap-3">
-        <h1 id="matches-heading" className="text-lg font-normal tracking-tight text-plum">
+        <h1
+          id="matches-heading"
+          className="flex items-center gap-2 text-lg font-normal tracking-tight text-plum"
+        >
+          <Users className="h-5 w-5 shrink-0" aria-hidden="true" />
           {content.lead}
         </h1>
         <span className="text-xs font-medium text-ink/60">Example</span>
@@ -300,7 +310,7 @@ export default function DashboardPage() {
         {content.matches.map((m) => (
           <li key={m.title} className="rounded-xl border border-plum/20 bg-card p-4 shadow-sm">
             <div className="flex items-start justify-between gap-3">
-              <h2 className="text-base font-normal text-ink">{m.title}</h2>
+              <h2 className="font-sans text-base font-semibold text-ink">{m.title}</h2>
               <span className="shrink-0 rounded-full bg-periwinkle/60 px-2.5 py-1 text-xs font-medium text-ink">
                 {m.when}
               </span>
@@ -341,8 +351,9 @@ export default function DashboardPage() {
       aria-labelledby="saved-heading"
       className="rounded-xl border border-plum/20 bg-card p-4"
     >
-      <h2 id="saved-heading" className="text-sm font-normal text-ink">
-        {content.rail.savedTitle}
+      <h2 id="saved-heading" className="text-sm flex items-center gap-2 font-sans font-semibold text-ink">
+        <Bookmark className="h-4 w-4 shrink-0" aria-hidden="true" />
+{content.rail.savedTitle}
       </h2>
       <ul className="mt-3 flex flex-col gap-2">
         {content.rail.saved.map((s) => (
@@ -387,8 +398,9 @@ export default function DashboardPage() {
       aria-labelledby="profile-heading"
       className="rounded-xl border border-plum/20 bg-card p-4"
     >
-      <h2 id="profile-heading" className="text-sm font-normal text-ink">
-        Your profile
+      <h2 id="profile-heading" className="text-sm flex items-center gap-2 font-sans font-semibold text-ink">
+        <UserCog className="h-4 w-4 shrink-0" aria-hidden="true" />
+Your profile
       </h2>
       <p className="mt-2 text-sm text-ink/80">{content.rail.profilePrompt}</p>
       {awaitingReview ? (

@@ -1,6 +1,15 @@
 "use client";
 
-import { Check, SlidersHorizontal } from "lucide-react";
+import {
+  Bookmark,
+  Check,
+  Info,
+  Newspaper,
+  SlidersHorizontal,
+  Sparkles,
+  UserCog,
+  Users,
+} from "lucide-react";
 import { RAIL_OPTIONS, type RailPanel } from "@/lib/dashboard-prefs";
 import { cn } from "@/lib/utils";
 
@@ -56,12 +65,25 @@ export function RailChooser({
     onChange(value.includes(id) ? value.filter((v) => v !== id) : [...value, id]);
   };
 
+  /*
+   * One mark per panel, and the same mark the panel carries in its own heading, so
+   * a tick box and the thing it puts on the page read as the same thing. It also
+   * lets the labels be a word shorter than they would otherwise have to be.
+   */
+  const icons: Record<RailPanel, React.ComponentType<{ className?: string }>> = {
+    matches: Users,
+    saved: Bookmark,
+    recommended: Sparkles,
+    profile: UserCog,
+    blog: Newspaper,
+  };
+
   return (
     <section
       aria-label="Choose what is on the right"
       className="rounded-xl border border-plum/25 bg-card p-4"
     >
-      <h2 className="text-sm font-normal text-ink">What is on the right</h2>
+      <h2 className="font-sans text-sm font-semibold text-ink">What is on the right</h2>
       <p className="mt-1 text-sm text-ink/70">
         Tick what you want in the side column. Leave them all off and the page is just the box, with
         everything below it. Remembered on this device.
@@ -70,6 +92,7 @@ export function RailChooser({
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
         {RAIL_OPTIONS.map((option) => {
           const on = value.includes(option.id);
+          const Icon = icons[option.id];
           return (
             <li key={option.id}>
               <label
@@ -95,6 +118,7 @@ export function RailChooser({
                 >
                   {on ? <Check className="h-3 w-3" /> : null}
                 </span>
+                <Icon className="mt-0.5 h-4 w-4 shrink-0 text-plum" aria-hidden="true" />
                 <span className="min-w-0">
                   <span className="block text-sm font-medium text-ink">{option.label}</span>
                   <span className="block text-xs text-ink/60">{option.hint}</span>
@@ -106,7 +130,8 @@ export function RailChooser({
       </ul>
 
       {value.length === 0 ? (
-        <p className="mt-3 rounded-lg bg-periwinkle/40 px-3 py-2 text-sm text-ink">
+        <p className="mt-3 flex items-start gap-2 rounded-lg bg-periwinkle/40 px-3 py-2 text-sm text-ink">
+          <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           Nothing is in the side column. The page runs full width, in one column.
         </p>
       ) : null}
