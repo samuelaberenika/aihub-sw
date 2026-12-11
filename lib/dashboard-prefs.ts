@@ -24,6 +24,30 @@ export const RAIL_OPTIONS: { id: RailPanel; label: string; hint: string }[] = [
 
 const DEFAULT_RAIL: RailPanel[] = ["saved", "recommended", "profile"];
 
+/**
+ * A notice that something was written.
+ *
+ * Several places keep a copy of what was saved — the rail shows the account's name
+ * and picture — and they would otherwise go stale until the next page load, which
+ * reads as the save not having worked. The writers dispatch this, so no caller has
+ * to remember to tell anyone.
+ */
+const CHANGED = "aihub:prefs-changed";
+
+function announce(): void {
+  try {
+    window.dispatchEvent(new Event(CHANGED));
+  } catch {
+    /* no window: nothing is listening anyway */
+  }
+}
+
+/** Subscribe to saved-detail changes. Returns the unsubscribe. */
+export function onPrefsChanged(handler: () => void): () => void {
+  window.addEventListener(CHANGED, handler);
+  return () => window.removeEventListener(CHANGED, handler);
+}
+
 const KEYS = {
   rail: "aihub.dashboard.rail",
   avatar: "aihub.dashboard.avatar",
@@ -76,6 +100,7 @@ export function writeAvatar(dataUrl: string | null): void {
     return;
   }
   write(KEYS.avatar, dataUrl);
+  announce();
 }
 
 /**
@@ -139,6 +164,7 @@ export function readProfile(): Profile {
 
 export function writeProfile(profile: Profile): void {
   write(KEYS.profile, profile);
+  announce();
 }
 
 export type CropRect = { sx: number; sy: number; sw: number };
