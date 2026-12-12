@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Camera, Check, Save } from "lucide-react";
+import { ConfirmButton } from "@/components/confirm-button";
 import { Avatar } from "@/components/avatar";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { ImageCropper, type CropRect } from "@/components/image-cropper";
@@ -290,27 +291,12 @@ export default function ProfilePage() {
         </div>
 
         <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-plum/10 pt-5">
-          <button
-            type="button"
+          <ConfirmButton
             onClick={save}
-            className={`press relative min-h-10 rounded-lg bg-action px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-action/90 ${saved ? "settle" : ""}`}
-          >
-            <span className="flex items-center gap-1.5">
-              <span className="icon-swap h-4 w-4" aria-hidden="true">
-                <Check className="h-4 w-4" data-shown={saved} />
-                <Save className="h-4 w-4" data-shown={!saved} />
-              </span>
-              <span>{saved ? "Saved" : "Save changes"}</span>
-            </span>
-            {/* the ring leaves the button itself, so the eye never has to go
-                looking elsewhere for an answer */}
-            {saved ? (
-              <span
-                aria-hidden="true"
-                className="confirm-ring pointer-events-none absolute inset-0 rounded-lg ring-2 ring-teal"
-              />
-            ) : null}
-          </button>
+            idle="Save changes"
+            done="Saved"
+            icon={<Save className="h-4 w-4" aria-hidden="true" />}
+          />
           <button
             type="button"
             onClick={() => {

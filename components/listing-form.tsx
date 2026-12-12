@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, Check, ClipboardList, Info, Paperclip, Plus, Send } from "lucide-react";
+import { ConfirmButton } from "@/components/confirm-button";
 import { DATA_NOTE, INTAKE, outcomeFor, type IntakeField } from "@/lib/intake";
 import { audienceById, type AudienceId } from "@/lib/palette";
 import { readDraft } from "@/lib/signup-flow";
@@ -269,13 +270,12 @@ export function ListingForm() {
         <p className="mt-6 max-w-3xl text-xs leading-relaxed text-ink/55">{DATA_NOTE}</p>
 
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-plum/15 pt-4">
-          <button
+          <ConfirmButton
             type="submit"
-            className="flex min-h-10 items-center gap-2 rounded-lg bg-action px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-action/90 active:scale-[0.96] motion-reduce:transition-none"
-          >
-            <Send className="h-4 w-4" aria-hidden="true" />
-            Save my answers
-          </button>
+            idle="Save my answers"
+            done="Answers saved"
+            icon={<Send className="h-4 w-4" aria-hidden="true" />}
+          />
 
           {/* One short line on the row the action was taken, saying what is left. It
               reads as a status until the form is sent and as a problem afterwards, so
