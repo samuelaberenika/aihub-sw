@@ -15,7 +15,10 @@ import type { Config } from "tailwindcss";
  */
 const config: Config = {
   darkMode: "class",
-  content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
+  // `lib` is scanned because the brand washes live there: a class that only ever
+  // appears in a plain .ts file is invisible to Tailwind, and the classes it cannot
+  // see are the ones it drops, which is a gradient that quietly renders as nothing.
+  content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {

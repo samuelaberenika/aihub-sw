@@ -1,7 +1,10 @@
 "use client";
 
 import { CalendarClock, CalendarDays, Info, Newspaper, ShieldCheck } from "lucide-react";
+import { motion } from "framer-motion";
 import { BrandArrow } from "@/components/brand-arrow";
+import { DOT, TONE_ORDER, WASH } from "@/lib/washes";
+import type { AudienceTone } from "@/lib/palette";
 
 /**
  * The blog and the other information, directly under the main feature.
@@ -13,7 +16,7 @@ import { BrandArrow } from "@/components/brand-arrow";
  *
  * The posts are examples. The panels are built; the writing is the Hub's.
  */
-type Post = { title: string; date: string; tag: string; blurb: string };
+type Post = { title: string; date: string; tag: string; blurb: string; for?: AudienceTone[] };
 type Note = { label: string; title: string };
 
 export function BlogSection({
@@ -59,23 +62,63 @@ export function BlogSection({
 
       <ul className={`mt-4 grid gap-4 ${compact ? "grid-cols-1" : "sm:grid-cols-2"}`}>
         {posts.map((p) => (
-          <li key={p.title} className="rounded-xl border border-plum/20 bg-card p-4">
-            <div className="flex items-center gap-2 text-xs text-ink/60">
-              <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{p.date}</span>
-              <span className="rounded-full bg-teal/10 px-2 py-0.5 font-medium text-teal">
+          <li
+            key={p.title}
+            className="overflow-hidden rounded-2xl border border-plum/20 bg-card shadow-sm"
+          >
+            {/* The band where a photograph would go. The Hub has no stock imagery and
+                a borrowed photo of strangers would be somebody else's picture on
+                their page, so the band is the post's own wash with its mark on it:
+                the same four colours the rest of the interface is washed from. */}
+            <div
+              className={`relative flex h-24 items-center justify-between bg-gradient-to-br px-4 ${WASH[(p.for?.[0] ?? TONE_ORDER[posts.indexOf(p) % TONE_ORDER.length])]}`}
+            >
+              <span
+                className="inline-flex items-center gap-2 rounded-full bg-[#212120]/5 px-3 py-1 text-xs font-medium text-[#212120] backdrop-blur-sm"
+              >
+                <span className="h-2 w-2 rounded-full bg-[#212120]/60" aria-hidden="true" />
                 {p.tag}
               </span>
+              <span className="text-[#212120] opacity-25" aria-hidden="true">
+                <BrandArrow className="h-16 w-16" />
+              </span>
             </div>
-            <h3 className="mt-2 font-sans text-base font-semibold text-ink">{p.title}</h3>
-            <p className="mt-1.5 text-sm text-ink/75">{p.blurb}</p>
-            <a
-              href="#blog-heading"
-              className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-plum underline underline-offset-4"
-            >
-              Read it
-              <BrandArrow />
-            </a>
+
+            <div className="p-4">
+              <div className="flex items-center gap-2 text-xs text-ink/60">
+                <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{p.date}</span>
+              </div>
+              <h3 className="mt-1.5 font-sans text-base font-semibold text-ink">{p.title}</h3>
+              <p className="mt-1.5 text-sm text-ink/75">{p.blurb}</p>
+
+              {/* Who the post is for, as the audience colours rather than faces: the
+                  Hub has no member photographs at this stage, and a row of invented
+                  portraits would be a lie dressed as a social proof. */}
+              <div className="mt-3 flex items-center">
+                {(p.for ?? TONE_ORDER.slice(0, 3)).slice(0, 3).map((tone, i) => (
+                  <motion.span
+                    key={tone}
+                    whileHover={{ scale: 1.08 }}
+                    transition={{ type: "spring", stiffness: 250, bounce: 0 }}
+                    className={`${i === 0 ? "" : "-ml-2"} h-7 w-7 shrink-0 rounded-full outline outline-2 outline-card ${DOT[tone]}`}
+                    title={tone}
+                  />
+                ))}
+                {(p.for?.length ?? 3) > 3 ? (
+                  <span className="-ml-2 flex h-7 w-7 items-center justify-center rounded-full bg-plum/10 text-xs font-medium text-plum outline outline-2 outline-card">
+                    +{(p.for?.length ?? 3) - 3}
+                  </span>
+                ) : null}
+                <a
+                  href="#blog-heading"
+                  className="ml-auto inline-flex items-center gap-1 text-sm font-medium text-plum underline underline-offset-4"
+                >
+                  Read it
+                  <BrandArrow />
+                </a>
+              </div>
+            </div>
           </li>
         ))}
       </ul>
