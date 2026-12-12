@@ -36,7 +36,9 @@ export default function ChoosePage() {
         Pick the one that fits you best. You can always change it later.
       </p>
 
-      <div className="mt-5 grid grid-cols-2 gap-3">
+      {/* one column on a phone, two from the small breakpoint up: at this size the
+          cards are read rather than skimmed, and a narrow card wraps the sentences */}
+      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
         {audiences.map((audience) => (
           <AudienceCard
             key={audience.id}
