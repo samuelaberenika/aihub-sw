@@ -22,6 +22,9 @@
  */
 :root {
   --page: 247 238 244;
+  /* the two ends of the light wash: a paler pink above, a cool hint below */
+  --page-a: 251 245 249;
+  --page-c: 238 239 250;
   --card: 255 255 255;
   --rail: 232 202 224;
   --ink: 33 33 32;
@@ -38,6 +41,9 @@
 
 .dark {
   --page: 22 24 28;
+  /* the same two ends in graphite, a touch warm at the top and cool at the foot */
+  --page-a: 26 24 29;
+  --page-c: 19 23 27;
   --card: 31 34 39;
   --rail: 26 29 34;
   --ink: 230 233 237;
@@ -55,11 +61,24 @@
 /*
  * Base typography and background for the whole app.
  *
- * The page background is the brand's soft pink in light, graphite in dark; the
- * text colour follows the same token so contrast holds either way.
+ * The page is a wash rather than a flat fill: the brand's pink in light, graphite
+ * in dark, each with two ends that differ by only a few points of colour. That is
+ * deliberate. A page background is a lighting condition, not a decoration, and
+ * anything with more contrast than this starts competing with the cards sitting on
+ * it. Fixed attachment holds the wash still while the page scrolls, so it reads as
+ * the room rather than as a long sheet with a seam down it.
+ *
+ * The text colour follows its own token, so contrast holds in both themes.
  */
 body {
   background-color: rgb(var(--page));
+  background-image: linear-gradient(
+    155deg,
+    rgb(var(--page-a)) 0%,
+    rgb(var(--page)) 52%,
+    rgb(var(--page-c)) 100%
+  );
+  background-attachment: fixed;
   color: rgb(var(--ink));
 }
 

@@ -3,7 +3,7 @@
 import { CalendarClock, CalendarDays, Info, Newspaper, ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
 import { BrandArrow } from "@/components/brand-arrow";
-import { DOT, TONE_ORDER, WASH } from "@/lib/washes";
+import { BASE, DOT, TONE_ORDER, WASH } from "@/lib/washes";
 import type { AudienceTone } from "@/lib/palette";
 
 /**
@@ -71,7 +71,7 @@ export function BlogSection({
                 their page, so the band is the post's own wash with its mark on it:
                 the same four colours the rest of the interface is washed from. */}
             <div
-              className={`relative flex h-24 items-center justify-between bg-gradient-to-br px-4 ${WASH[(p.for?.[0] ?? TONE_ORDER[posts.indexOf(p) % TONE_ORDER.length])]}`}
+              className={`relative flex h-24 items-center justify-between bg-gradient-to-br px-4 ${BASE[(p.for?.[0] ?? TONE_ORDER[posts.indexOf(p) % TONE_ORDER.length])]} ${WASH[(p.for?.[0] ?? TONE_ORDER[posts.indexOf(p) % TONE_ORDER.length])]}`}
             >
               <span
                 className="inline-flex items-center gap-2 rounded-full bg-[#212120]/5 px-3 py-1 text-xs font-medium text-[#212120] backdrop-blur-sm"

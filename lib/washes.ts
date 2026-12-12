@@ -19,6 +19,22 @@ export const WASH: Record<AudienceTone, string> = {
   yellow: "from-yellow/35 via-yellow/20 to-sand/45",
 };
 
+/**
+ * The opaque ground each wash sits on.
+ *
+ * Without it a wash is a translucent tint over whatever is behind it, and behind it
+ * in dark mode is a near-black page: the card turns dark, and the ink on it, which
+ * is fixed dark because the wash is fixed light, disappears. These are pale tints of
+ * the same four colours, so a washed card is a light surface in both themes and its
+ * text stays legible in both.
+ */
+export const BASE: Record<AudienceTone, string> = {
+  coral: "bg-[#fdefeb]",
+  plum: "bg-[#f7edf3]",
+  periwinkle: "bg-[#eef0fa]",
+  yellow: "bg-[#fbf8e1]",
+};
+
 /** The dot on a badge, at full strength so it reads as a colour rather than a smudge. */
 export const DOT: Record<AudienceTone, string> = {
   coral: "bg-coral",

@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { Check } from "lucide-react";
 import { BrandArrow } from "@/components/brand-arrow";
-import { DOT, WASH, WASH_INK } from "@/lib/washes";
+import { BASE, DOT, WASH, WASH_INK } from "@/lib/washes";
 import type { Audience } from "@/lib/palette";
 
 /**
@@ -52,7 +52,7 @@ export default function AudienceCard({
       whileTap={{ scale: 0.98 }}
       variants={{ rest: { scale: 1, y: 0 }, hover: { scale: 1.03, y: -4 } }}
       transition={{ type: "spring", duration: 0.3, bounce: 0 }}
-      className={`group relative flex w-full flex-col justify-between overflow-hidden rounded-2xl border bg-gradient-to-br p-5 text-left ${WASH[audience.tone]} ${
+      className={`group relative flex w-full flex-col justify-between overflow-hidden rounded-2xl border bg-gradient-to-br p-5 text-left ${BASE[audience.tone]} ${WASH[audience.tone]} ${
         selected ? "border-teal ring-2 ring-teal" : "border-[#212120]/10"
       }`}
       style={{ color: WASH_INK }}
