@@ -47,7 +47,7 @@ export default function LoginPage() {
   return (
     <AuthShell>
       <h1 className="font-display text-3xl font-normal">Welcome back</h1>
-      <p className="mt-1 text-sm text-ink/80">Log in to your Hub account.</p>
+      <p className="mt-1 text-sm text-ink/80">Log in to your account.</p>
 
       <div className="mt-6">
         <SsoButtons />
@@ -125,7 +125,7 @@ export default function LoginPage() {
       ) : null}
 
       <p className="mt-5 text-center text-sm text-ink/80">
-        New to the Hub?{" "}
+        New here?{" "}
         <Link href="/signup" className="font-semibold text-plum underline">
           Create an account
         </Link>

@@ -186,7 +186,7 @@ const CONTENT: Record<
       title: "Ask the question you have been meaning to ask",
       hint: "You can describe it in plain English. Nothing is sent to anyone, and we will say if AI is not the right answer.",
       placeholder: "e.g. Is AI actually going to help me write quotes, or am I wasting my time?",
-      cta: "Ask the Hub",
+      cta: "Ask",
       secondary: "Read the guides",
     },
     matches: [
@@ -206,7 +206,7 @@ const CONTENT: Record<
       savedTitle: "Saved",
       saved: [
         { name: "What a match is", place: "2 min" },
-        { name: "How the Hub checks people", place: "3 min" },
+        { name: "What to expect from a first call", place: "3 min" },
       ],
       recommendation: {
         label: "Worth a look",
@@ -222,10 +222,10 @@ const CONTENT: Record<
 /** The Hub's writing. Examples: the panels are built, the words are theirs. */
 const POSTS = [
   {
-    title: "What the Hub means by “verified”",
+    title: "Choosing a first project that pays for itself",
     date: "24 Nov",
-    tag: "How we work",
-    blurb: "The three checks behind the badge, and what to do if a profile looks wrong.",
+    tag: "Guide",
+    blurb: "Three small jobs worth automating first, and how to tell whether it worked.",
   },
   {
     title: "Does a match need to be local?",
@@ -250,7 +250,7 @@ const POSTS = [
 const NOTES = [
   { label: "Coming up", title: "“Quotes without the evenings” workshop · 4 Dec" },
   { label: "How it works", title: "What a match is, in two minutes" },
-  { label: "Your account", title: "How the Hub checks providers before they appear" },
+  { label: "Your account", title: "Keeping your profile up to date" },
 ];
 
 export default function DashboardPage() {
@@ -390,8 +390,7 @@ Your profile
       <p className="mt-2 text-sm text-ink/80">{content.rail.profilePrompt}</p>
       {awaitingReview ? (
         <p className="mt-2 text-sm text-ink/70">
-          Your listing is with the Hub for review. You will be able to edit it and see the outcome
-          here.
+          Your listing is in review.
         </p>
       ) : null}
       {/* For a provider this panel is where the listing is kept, so the button goes
