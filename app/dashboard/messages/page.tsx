@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ConfirmButton } from "@/components/confirm-button";
 import { useEffect, useRef, useState } from "react";
 import {
   Check,
@@ -190,10 +191,17 @@ New message
             />
             <label
               htmlFor="attachments"
-              className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-plum/30 px-4 py-2 text-sm font-medium text-plum transition-colors hover:bg-plum/10"
+              className={`press inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-plum/30 px-4 py-2 text-sm font-medium text-plum transition-colors hover:bg-plum/10 ${attached.length ? "settle" : ""}`}
             >
-              <Paperclip className="h-4 w-4" aria-hidden="true" />
-              Attach a file
+              <span className="icon-swap h-4 w-4" aria-hidden="true">
+                <Check className="h-4 w-4" data-shown={attached.length > 0} />
+                <Paperclip className="h-4 w-4" data-shown={attached.length === 0} />
+              </span>
+              {attached.length === 0
+                ? "Attach a file"
+                : attached.length === 1
+                  ? "One file attached"
+                  : `${attached.length} files attached`}
             </label>
             <p className="mt-2 text-xs text-ink/60">{ALLOWED_SUMMARY}</p>
 
@@ -232,14 +240,12 @@ New message
           </div>
 
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
+            <ConfirmButton
               onClick={send}
-              className="flex min-h-10 items-center gap-2 rounded-lg bg-action px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-action/90 active:scale-[0.96] motion-reduce:transition-none"
-            >
-              <Send className="h-4 w-4" aria-hidden="true" />
-              Send message
-            </button>
+              idle="Send message"
+              done="Written"
+              icon={<Send className="h-4 w-4" aria-hidden="true" />}
+            />
             <span
               role="status"
               aria-live="polite"
