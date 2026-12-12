@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { BrandArrow } from "@/components/brand-arrow";
 import { BlogSection } from "@/components/blog-section";
+import { MatchCard } from "@/components/MatchCard";
+import { TONE_ORDER } from "@/lib/washes";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { MainFeature } from "@/components/main-feature";
 import Notice from "@/components/Notice";
@@ -299,32 +301,15 @@ export default function DashboardPage() {
       </div>
 
       <ul className="mt-4 flex flex-col gap-4">
-        {content.matches.map((m) => (
-          <li key={m.title} className="rounded-xl border border-plum/20 bg-card p-4 shadow-sm">
-            <div className="flex items-start justify-between gap-3">
-              <h2 className="font-sans text-base font-semibold text-ink">{m.title}</h2>
-              <span className="shrink-0 rounded-full bg-periwinkle/60 px-2.5 py-1 text-xs font-medium text-ink">
-                {m.when}
-              </span>
-            </div>
-            <p className="mt-2 text-sm text-ink/80">{m.summary}</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button
-                type="button"
-                className="min-h-9 rounded-lg border border-plum/30 px-3 py-1.5 text-sm font-medium text-plum transition-colors hover:bg-plum/10"
-              >
-                Open
-              </button>
-              {m.action ? (
-                <button
-                  type="button"
-                  className="min-h-9 rounded-lg border border-plum/30 px-3 py-1.5 text-sm font-medium text-plum transition-colors hover:bg-plum/10"
-                >
-                  {m.action}
-                </button>
-              ) : null}
-            </div>
-          </li>
+        {content.matches.map((m, i) => (
+          <MatchCard
+            key={m.title}
+            title={m.title}
+            when={m.when}
+            summary={m.summary}
+            action={m.action}
+            tone={TONE_ORDER[i % TONE_ORDER.length]}
+          />
         ))}
       </ul>
     </section>

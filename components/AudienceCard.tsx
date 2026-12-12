@@ -3,7 +3,8 @@
 import { motion } from "framer-motion";
 import { Check } from "lucide-react";
 import { BrandArrow } from "@/components/brand-arrow";
-import type { Audience, AudienceTone } from "@/lib/palette";
+import { DOT, WASH, WASH_INK } from "@/lib/washes";
+import type { Audience } from "@/lib/palette";
 
 /**
  * One of the four cards a new account chooses between, built in the shape of the
@@ -27,22 +28,7 @@ import type { Audience, AudienceTone } from "@/lib/palette";
  * alone, because a state that exists only as a colour does not exist for everyone.
  */
 
-const WASH: Record<AudienceTone, string> = {
-  coral: "from-coral/25 via-coral/15 to-pink/40",
-  plum: "from-plum/20 via-plum/10 to-periwinkle/35",
-  periwinkle: "from-periwinkle/45 via-periwinkle/25 to-pink/40",
-  yellow: "from-yellow/35 via-yellow/20 to-sand/45",
-};
 
-/** The dot on the badge, at full strength so it reads as a colour rather than a smudge. */
-const DOT: Record<AudienceTone, string> = {
-  coral: "bg-coral",
-  plum: "bg-plum",
-  periwinkle: "bg-periwinkle",
-  yellow: "bg-yellow",
-};
-
-const INK = "#212120";
 
 export default function AudienceCard({
   audience,
@@ -69,7 +55,7 @@ export default function AudienceCard({
       className={`group relative flex w-full flex-col justify-between overflow-hidden rounded-2xl border bg-gradient-to-br p-5 text-left ${WASH[audience.tone]} ${
         selected ? "border-teal ring-2 ring-teal" : "border-[#212120]/10"
       }`}
-      style={{ color: INK }}
+      style={{ color: WASH_INK }}
     >
       {/* the Hub's own mark, large and nearly gone, sitting in the corner */}
       <motion.span
@@ -88,7 +74,7 @@ export default function AudienceCard({
         </span>
 
         <span className="mt-4 block text-lg font-semibold">{audience.label}</span>
-        <span className="mt-1 block text-sm leading-snug" style={{ color: `${INK}cc` }}>
+        <span className="mt-1 block text-sm leading-snug" style={{ color: `${WASH_INK}cc` }}>
           {audience.detail}
         </span>
 
