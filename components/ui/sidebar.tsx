@@ -34,7 +34,7 @@ import { Menu, X } from "lucide-react";
  *    a screen reader.
  * 3. Hover is not the only way in: there is a keyboard toggle, Escape closes the
  *    phone panel, and focus moves into it.
- * 4. `prefers-reduced-motion` changes how it moves, never whether it works — the
+ * 4. `prefers-reduced-motion` changes how it moves, never whether it works: the
  *    rail still opens and closes, it just arrives instantly.
  */
 

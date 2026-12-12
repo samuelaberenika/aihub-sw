@@ -7,7 +7,7 @@ import { BrandArrow } from "@/components/brand-arrow";
  * The blog and the other information, directly under the main feature.
  *
  * The main feature is the thing you came to do; this is what brings you back when
- * you are not mid-match — what the Hub has published, what is coming up, and the
+ * you are not mid-match, what the Hub has published, what is coming up, and the
  * short explanations of how the platform works. It sits below rather than beside,
  * because it is secondary: it should never compete with the match for attention.
  *
@@ -29,8 +29,8 @@ export function BlogSection({
   className?: string;
 }) {
   /*
-   * Each note gets the mark of what it is — a date, a thing to read, a rule the Hub
-   * keeps — rather than three information marks in a row, which is what three of the
+   * Each note gets the mark of what it is, a date, a thing to read, a rule the Hub
+   * keeps, rather than three information marks in a row, which is what three of the
    * same icon amounts to saying nothing three times.
    */
   const noteIcons: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -82,7 +82,7 @@ export function BlogSection({
 
       {/*
        * Three short notes as plain items on a rule, rather than three tinted boxes.
-       * They are fixed words, and a border drawn around fixed words is decoration —
+       * They are fixed words, and a border drawn around fixed words is decoration,
        * the card is kept for the posts above, which each lead somewhere.
        */}
       <div

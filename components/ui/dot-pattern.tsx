@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  * reaches a screen reader.
  *
  * The spacing and radius are props because the dot density has to suit the panel
- * it sits behind — a large panel wants the default 16px grid, a small one wants it
+ * it sits behind, a large panel wants the default 16px grid, a small one wants it
  * looser so the dots do not read as noise.
  */
 interface DotPatternProps {

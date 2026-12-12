@@ -7,13 +7,13 @@
  *
  * The notable exclusions, and why:
  *
- * - `.docm`, `.xlsm`, `.pptm` — the macro-enabled Office formats. A macro *is* a
+ * - `.docm`, `.xlsm`, `.pptm`: the macro-enabled Office formats. A macro *is* a
  *   program, so these are the Office documents that carry code, and they are the
  *   usual way a document becomes an attack. Plain `.docx`, `.xlsx` and `.pptx` hold
  *   no macros and are safe to pass around.
- * - `.svg` — an image that can contain script. It renders as a picture, so it is
+ * - `.svg`: an image that can contain script. It renders as a picture, so it is
  *   trusted like a picture, and it should not be.
- * - `.html`, `.js`, `.zip`, `.exe` and the rest — either executable, or a container
+ * - `.html`, `.js`, `.zip`, `.exe` and the rest: either executable, or a container
  *   for something executable.
  *
  * Checking twice matters: the extension is what the sender controls, and the MIME
@@ -83,7 +83,7 @@ export const ACCEPT_ATTRIBUTE = ALLOWED_EXTENSIONS.join(",");
 
 /** A plain sentence listing what can be sent, for the interface to show. */
 export const ALLOWED_SUMMARY =
-  "PDF, Word, Excel, PowerPoint, CSV, plain text or rich text — up to 10 MB each.";
+  "PDF, Word, Excel, PowerPoint, CSV, plain text or rich text, up to 10 MB each.";
 
 function extensionOf(name: string): string {
   const dot = name.lastIndexOf(".");

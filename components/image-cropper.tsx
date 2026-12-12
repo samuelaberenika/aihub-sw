@@ -39,7 +39,7 @@ export type { CropRect };
  * The circle is the crop. It is drawn with a ring and a dimmed surround because a
  * circle of picture on a white panel has no edge to line anything up against.
  *
- * Every change — turn it, flip it, filter it, brighten it — is drawn onto a working
+ * Every change, turn it, flip it, filter it, brighten it, is drawn onto a working
  * copy of the picture rather than applied to what is on screen. That keeps one
  * source of truth: the thing being looked at is the thing being cropped. It is also
  * what lets the crop stay an upright rectangle of real pixels.
@@ -109,7 +109,7 @@ export function ImageCropper({
    *
    * Nothing else moves the frame. The flip, the colour, the brightness and the
    * contrast all redraw the picture, but the shape and the zoom are the same
-   * afterwards — and somebody who has zoomed into a face and lined it up in the
+   * afterwards, and somebody who has zoomed into a face and lined it up in the
    * circle should not have to find it again because they tried a filter. Keyed on
    * the angle rather than on the working copy, which changes for every one of them.
    */
@@ -119,7 +119,7 @@ export function ImageCropper({
   }, [turnAngle]);
 
   /*
-   * The wheel zooms, and so does a trackpad pinch — the browser reports a pinch as a
+   * The wheel zooms, and so does a trackpad pinch, the browser reports a pinch as a
    * wheel event with ctrlKey set, so one handler covers both. It only applies while
    * the pointer is over the picture, so the dialog still scrolls normally everywhere
    * else, and it stops the default scroll while it is zooming.
@@ -527,7 +527,7 @@ export function ImageCropper({
               </button>
             ) : (
               <span className="text-xs text-ink/60">
-                {fileName ? `${fileName} — nothing changed yet` : null}
+                {fileName ? `${fileName}, nothing changed yet` : null}
               </span>
             )}
           </div>

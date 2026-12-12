@@ -13,8 +13,8 @@ import { cn } from "@/lib/utils";
  *
  * The questions here are the Hub's own, taken from the questionnaire they returned on
  * 9 December, where they set out a different intake for each member type and said
- * what each question was for. Both the reasoning and the pass rule are shown — the
- * reasoning as the hint under the question, the rule as the small print — so that a
+ * what each question was for. Both the reasoning and the pass rule are shown, the
+ * reasoning as the hint under the question, the rule as the small print, so that a
  * member can see why they are being asked rather than just being asked.
  *
  * Two parts of their answer are visible in how this behaves:
@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils";
  *    decide. The panel says so rather than pretending to a judgement it cannot make.
  *  - What a member cannot do until the form is done is spelled out against the
  *    outcome, because their Q9 answer is explicit that free members are not held up
- *    for company checks — only the parts that need a verified business are.
+ *    for company checks, only the parts that need a verified business are.
  *
  * Answers are kept in this browser. Nothing is submitted, and the panel says that
  * too: the Hub's review of a real application is not built yet.
@@ -128,7 +128,7 @@ export function ListingForm() {
            *
            * Each option takes the width of its own words and sits in the flow beside
            * the others, so a list of ten short tags costs two lines rather than ten.
-           * Off is plain, on is filled — the tick and the plus do the same job as the
+           * Off is plain, on is filled, the tick and the plus do the same job as the
            * colour, for anybody who cannot tell the two apart. Nothing is preselected
            * and nothing shouts: a tag is a thing you add, not a box to be ticked.
            */

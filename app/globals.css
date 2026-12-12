@@ -6,7 +6,7 @@
  * Colour tokens.
  *
  * Every colour the interface uses is declared here once, as three numbers rather
- * than a hex string, so Tailwind can still apply an opacity — `bg-plum/15` works
+ * than a hex string, so Tailwind can still apply an opacity: `bg-plum/15` works
  * because the value arrives as `rgb(var(--plum) / 0.15)`.
  *
  * The light values are the Hub's own palette: a soft pink page, white cards, and
@@ -70,7 +70,7 @@ body {
  * titles a card is a different thing: it is a label on a surface, sitting a few
  * pixels from a button, and at that size a display serif reads as decoration rather
  * than as hierarchy. Those say `font-sans` themselves, which is the same rule read
- * from the other side — the default is the serif, and a card opts out where it is
+ * from the other side, the default is the serif, and a card opts out where it is
  * written rather than this file guessing from the markup.
  */
 h1,

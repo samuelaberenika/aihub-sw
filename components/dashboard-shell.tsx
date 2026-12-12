@@ -11,8 +11,8 @@ import { readDraft } from "@/lib/signup-flow";
  * that says who is signed in and which path they chose.
  *
  * One component so the three pages cannot drift apart. It reads the account from
- * the browser on mount — the signed-up email, the path chosen, the profile name and
- * picture — because none of it exists on the server yet.
+ * the browser on mount, the signed-up email, the path chosen, the profile name and
+ * picture, because none of it exists on the server yet.
  */
 const SECTIONS: Record<AudienceId, string[]> = {
   business: ["Your matches", "Saved providers", "Recommended", "Your profile", "Hub Blog"],
@@ -51,7 +51,7 @@ export function DashboardShell({
   /*
    * The name and the picture are read again whenever they are written, not only when
    * the page loads. Both are shown in the rail while they are edited on the profile
-   * page, and without this the rail kept the old name until the next navigation —
+   * page, and without this the rail kept the old name until the next navigation,
    * which reads as the save having failed.
    */
   useEffect(() => {

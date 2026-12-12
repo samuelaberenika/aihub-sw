@@ -16,8 +16,8 @@ const dmSans = DM_Sans({
 /**
  * The display serif, for headings only.
  *
- * DM Serif Display is the serif companion to DM Sans — the same family of type, cut
- * for display sizes — so the two sit together the way a brand sheet intends. The
+ * DM Serif Display is the serif companion to DM Sans, the same family of type, cut
+ * for display sizes, so the two sit together the way a brand sheet intends. The
  * sheet itself names Late Serif Variable for this role, a retail face from Character
  * Type that cannot be loaded here; DM Serif Display is the closest thing that can,
  * and it is the one the client asked for.
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     "Connecting people, ideas and opportunities in ethical AI across the South West.",
   /*
    * The browser tab and bookmark icon. Browsers ask for this separately from the
-   * page, so it is declared here and served straight from public/ — one file,
+   * page, so it is declared here and served straight from public/, one file,
    * the same brand mark the header uses.
    */
   icons: { icon: "/aihub-sw-icon.svg" },
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
  * The saved theme, applied before the first paint.
  *
  * Reading the preference inside a component would mean painting light and then
- * switching to dark — a white flash on every navigation for anyone who chose dark.
+ * switching to dark, a white flash on every navigation for anyone who chose dark.
  * A few lines of blocking script in the head is the standard way to avoid it, and
  * this is the one place in the app where a script tag is the right answer.
  */

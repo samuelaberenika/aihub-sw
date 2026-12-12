@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
  *
  * Every panel on the page can be moved into the side column or left in the main
  * one, and turning them all off leaves the page as just the box with everything
- * below it — which is a legitimate way to use it, not an edge case. The choice is
+ * below it, which is a legitimate way to use it, not an edge case. The choice is
  * remembered per browser.
  *
  * This renders two pieces on purpose: the trigger, which is always on the page so

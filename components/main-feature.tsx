@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
  * and being shown who can help. It sits at the centre of the dashboard because
  * everything else on the page is a record of this having happened.
  *
- * The pattern is masked to a soft circle so it fades before it reaches the edges —
+ * The pattern is masked to a soft circle so it fades before it reaches the edges,
  * a dot grid running hard into a panel edge reads as a texture fault rather than as
  * a backdrop. It is decoration, so it is aria-hidden and takes no pointer events.
  */
