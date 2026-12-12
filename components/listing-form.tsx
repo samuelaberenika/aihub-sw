@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, Check, ClipboardList, Info, Paperclip, Send } from "lucide-react";
+import { AlertCircle, Check, ClipboardList, Info, Paperclip, Plus, Send } from "lucide-react";
 import { DATA_NOTE, INTAKE, outcomeFor, type IntakeField } from "@/lib/intake";
 import { audienceById, type AudienceId } from "@/lib/palette";
 import { readDraft } from "@/lib/signup-flow";
@@ -123,61 +123,57 @@ export function ListingForm() {
             ))}
           </select>
         ) : f.type === "checkboxes" ? (
-          <>
-            <span
-              id={f.id}
-              role="group"
-              aria-labelledby={`${f.id}-label`}
-              className="mt-2 grid gap-2 sm:grid-cols-2"
-            >
-              {(f.options ?? []).map((option) => {
-                const chosen = Array.isArray(value) && value.includes(option);
-                return (
-                  <label
-                    key={option}
-                    className={cn(
-                      "flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors",
-                      chosen
-                        ? "border-plum/60 bg-plum/10 text-ink"
-                        : "border-plum/20 bg-card text-ink/80 hover:border-plum/40",
-                    )}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={chosen}
-                      onChange={(e) => {
-                        const current = Array.isArray(value) ? value : [];
-                        set(
-                          f,
-                          e.target.checked
-                            ? [...current, option]
-                            : current.filter((v) => v !== option),
-                        );
-                      }}
-                      className="h-4 w-4 shrink-0 accent-plum"
-                    />
-                    {option}
-                  </label>
-                );
-              })}
-            </span>
-            {/* The tags the ticks have made, shown back to the member. The client's
-                point was that these are not just questions — they are how somebody
-                says what they want to see, so the result is visible immediately. */}
-            {Array.isArray(value) && value.length > 0 ? (
-              <span className="mt-2 flex flex-wrap items-center gap-1.5">
-                <span className="text-xs text-ink/50">Tags:</span>
-                {value.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-full border border-teal/40 bg-teal/10 px-2 py-0.5 text-xs font-medium text-ink/80"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </span>
-            ) : null}
-          </>
+          /*
+           * Chips, not rows.
+           *
+           * Each option takes the width of its own words and sits in the flow beside
+           * the others, so a list of ten short tags costs two lines rather than ten.
+           * Off is plain, on is filled — the tick and the plus do the same job as the
+           * colour, for anybody who cannot tell the two apart. Nothing is preselected
+           * and nothing shouts: a tag is a thing you add, not a box to be ticked.
+           */
+          <span
+            id={f.id}
+            role="group"
+            aria-labelledby={`${f.id}-label`}
+            className="mt-2 flex flex-wrap gap-1.5"
+          >
+            {(f.options ?? []).map((option) => {
+              const chosen = Array.isArray(value) && value.includes(option);
+              return (
+                <label
+                  key={option}
+                  className={cn(
+                    "inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition-colors",
+                    chosen
+                      ? "border-plum bg-plum/15 font-medium text-ink"
+                      : "border-plum/20 text-ink/70 hover:border-plum/50 hover:text-ink",
+                  )}
+                >
+                  <input
+                    type="checkbox"
+                    checked={chosen}
+                    onChange={(e) => {
+                      const current = Array.isArray(value) ? value : [];
+                      set(
+                        f,
+                        e.target.checked
+                          ? [...current, option]
+                          : current.filter((v) => v !== option),
+                      );
+                    }}
+                    className="sr-only"
+                  />
+                  {chosen ? (
+                    <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <Plus className="h-3 w-3 shrink-0 text-ink/40" aria-hidden="true" />
+                  )}
+                  {option}
+                </label>
+              );
+            })}
+          </span>
         ) : f.type === "file" ? (
           <>
             <input
