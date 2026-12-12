@@ -69,7 +69,7 @@ export type IntakeForm = {
 const CONDUCT: IntakeField = {
   id: "conduct",
   label: "I accept the Hub's listing and conduct rules, and confirm that the content I upload is mine to upload.",
-  why: "Creates a baseline the Hub can act on if something goes wrong.",
+  why: "Something for the team to act on if something goes wrong.",
   type: "checkbox",
   required: true,
 };
@@ -86,8 +86,8 @@ const CONDUCT: IntakeField = {
 const TAGS = (id: string, label: string, options: string[]): IntakeField => ({
   id,
   label,
-  why: "Each one you tick becomes a tag on your profile. Tags tune what the Hub puts in front of you.",
-  rule: "Nothing to pass — tags shape what you are shown, they do not gate anything.",
+  why: "Each one you tick becomes a tag on your profile, and tags tune what you are shown.",
+  rule: "Nothing to pass — tags only shape what you are shown.",
   type: "checkboxes",
   options,
 });
@@ -161,7 +161,7 @@ export const INTAKE: Record<AudienceId, IntakeForm> = {
           {
             id: "offer",
             label: "What do you sell, to whom, at what price, and in which areas?",
-            why: "Confirms a fit with the Hub.",
+            why: "Confirms a fit.",
             rule: "Category is allowed and the description is specific.",
             type: "longtext",
             required: true,
@@ -181,7 +181,7 @@ export const INTAKE: Record<AudienceId, IntakeForm> = {
             rule: "Document uploaded, or the category is not regulated.",
             type: "text",
           },
-          TAGS("providerTags", "Which of these should the Hub put in front of you?", [
+          TAGS("providerTags", "Which of these should we put in front of you?", [
             "Enquiries from businesses",
             "Courses and training",
             "Local events",
@@ -293,7 +293,7 @@ export const INTAKE: Record<AudienceId, IntakeForm> = {
             options: ["Evaluating now", "In the next six months", "Researching and browsing"],
             required: true,
           },
-          TAGS("businessTags", "What would you like the Hub to send you?", [
+          TAGS("businessTags", "What would you like to be sent?", [
             "Courses and education",
             "Local events",
             "Meeting other businesses",

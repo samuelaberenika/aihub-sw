@@ -91,7 +91,7 @@ export default function SignUpPage() {
 
         <div className="mb-5">
           <Notice tone="privacy">
-            We only use your details to run the Hub and match you with people. You choose what is
+            We only use your details to match you with people. You choose what is
             shared next.
           </Notice>
         </div>

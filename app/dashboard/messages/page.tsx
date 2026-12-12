@@ -123,9 +123,6 @@ export default function MessagesPage() {
       <h1 className="font-display text-2xl font-normal tracking-tight text-plum [text-wrap:balance]">
         Messages
       </h1>
-      <p className="mt-1 max-w-2xl text-sm text-ink/70">
-        Messages go through the Hub, so nobody has to hand over an address until they choose to.
-      </p>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         {/* compose */}

@@ -48,7 +48,7 @@ export default function AudienceCard({
       <span className="mt-1.5 block text-sm leading-snug opacity-90">{audience.detail}</span>
       {audience.needsReview ? (
         <span className="mt-2 block text-xs font-semibold uppercase tracking-wide opacity-90">
-          Checked by the Hub before it goes live
+          Verified before it goes live
         </span>
       ) : null}
     </button>

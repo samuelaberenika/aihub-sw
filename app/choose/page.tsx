@@ -57,7 +57,7 @@ export default function ChoosePage() {
       </button>
 
       <p className="mt-3 text-center text-sm text-ink/70">
-        Providers are checked by the Hub before their profile goes live.
+        Providers are verified before their profile goes live.
       </p>
     </AuthShell>
   );
