@@ -39,7 +39,7 @@ export function MatchCard({
       whileHover="hover"
       variants={{ rest: { scale: 1, y: 0 }, hover: { scale: 1.015, y: -3 } }}
       transition={{ type: "spring", duration: 0.3, bounce: 0 }}
-      className={`relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#212120]/10 bg-gradient-to-br p-4 ${BASE[tone]} ${WASH[tone]}`}
+      className={`relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#212120]/10 bg-gradient-to-br p-4 ${BASE[tone]} ${WASH[tone]}`}
       style={{ color: WASH_INK }}
     >
       <motion.span
@@ -48,7 +48,7 @@ export function MatchCard({
         transition={{ type: "spring", duration: 0.3, bounce: 0 }}
         className="pointer-events-none absolute -bottom-6 -right-6"
       >
-        <BrandArrow className="h-24 w-24" />
+        <BrandArrow className="h-16 w-16" />
       </motion.span>
 
       <div className="relative z-10">

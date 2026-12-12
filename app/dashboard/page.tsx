@@ -300,7 +300,7 @@ export default function DashboardPage() {
         <span className="text-xs font-medium text-ink/60">Example</span>
       </div>
 
-      <ul className="mt-4 flex flex-col gap-4">
+      <ul className="mt-4 grid gap-4 sm:grid-cols-2">
         {content.matches.map((m, i) => (
           <MatchCard
             key={m.title}
