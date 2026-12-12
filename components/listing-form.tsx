@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, Check, ClipboardList, Info, Send } from "lucide-react";
-import { INTAKE, outcomeFor, type IntakeField } from "@/lib/intake";
+import { AlertCircle, Check, ClipboardList, Info, Paperclip, Send } from "lucide-react";
+import { DATA_NOTE, INTAKE, outcomeFor, type IntakeField } from "@/lib/intake";
 import { audienceById, type AudienceId } from "@/lib/palette";
 import { readDraft } from "@/lib/signup-flow";
 import { cn } from "@/lib/utils";
@@ -83,6 +83,7 @@ export function ListingForm() {
 
   const render = (f: IntakeField) => {
     const value = answers[f.id];
+    const attached = Array.isArray(value) ? value : typeof value === "string" && value ? [value] : [];
     const missing = f.required && !String(value ?? "").trim();
 
     return (
@@ -177,6 +178,33 @@ export function ListingForm() {
               </span>
             ) : null}
           </>
+        ) : f.type === "file" ? (
+          <>
+            <input
+              id={f.id}
+              type="file"
+              accept={f.accept}
+              multiple={f.multiple}
+              onChange={(e) => {
+                const names = Array.from(e.target.files ?? []).map((file) => file.name);
+                set(f, f.multiple ? names : (names[0] ?? ""));
+              }}
+              className="mt-1.5 w-full cursor-pointer rounded-lg border border-plum/25 bg-card px-3 py-2 text-sm text-ink file:mr-3 file:rounded-md file:border-0 file:bg-plum/10 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-plum"
+            />
+            {/* Named back, so it is clear what is attached. The names are held in the
+                browser until the listing is submitted; the files themselves upload
+                then, which is where the storage bucket comes in. */}
+            {attached.length > 0 ? (
+              <span className="mt-1.5 flex flex-col gap-1">
+                {attached.map((name) => (
+                  <span key={name} className="flex items-center gap-1.5 text-xs text-ink/70">
+                    <Paperclip className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    {name}
+                  </span>
+                ))}
+              </span>
+            ) : null}
+          </>
         ) : f.type === "checkbox" ? (
           <span className="mt-2 flex items-start gap-2">
             <input
@@ -243,7 +271,9 @@ export function ListingForm() {
           </fieldset>
         ))}
 
-        <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-plum/15 pt-4">
+        <p className="mt-6 max-w-3xl text-xs leading-relaxed text-ink/55">{DATA_NOTE}</p>
+
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-plum/15 pt-4">
           <button
             type="submit"
             className="flex min-h-10 items-center gap-2 rounded-lg bg-action px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-action/90 active:scale-[0.96] motion-reduce:transition-none"

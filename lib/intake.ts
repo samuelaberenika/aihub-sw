@@ -1,29 +1,25 @@
 import type { AudienceId } from "@/lib/palette";
 
 /**
- * What the Hub asks each kind of member at sign-up.
+ * What the Hub asks each kind of member.
  *
- * These are the Hub's own questions, not ours. They come from the questionnaire
- * returned on 9 December, where the client set out a different intake form for each
- * kind of member and, for each question, what it is for and what would make it pass
- * on its own. Both of those are carried here: `why` is their reasoning, shown to the
- * member as the hint, and `rule` is their auto-pass rule, shown as what the Hub
- * checks.
+ * Three rules run through all four forms, from the notes of 12 December 2026:
  *
- * The reasoning for the shape is theirs, and it is worth keeping in view:
+ *   1. Offer a list wherever a list will do. Most people would rather pick than
+ *      write, and every tick box becomes a tag, which is what the search and the
+ *      recommendations can actually use. Free text is kept for the two or three
+ *      questions where the answer is genuinely open.
+ *   2. Ask for nothing the form cannot take. Where an answer is a document — a logo,
+ *      examples of work, proof of enrolment — the field is a file field, not a
+ *      sentence asking somebody to describe it.
+ *   3. Write the note under each question the way a form has to write it: what the
+ *      answer is for, whether it is required before publication, and how long it is
+ *      kept. That is the register these are in now.
  *
- * - A paid business member is verified, because they are taking money through the
- *   platform and members have to be able to trust what they find.
- * - A free business member is not put through company checks. Their words: requiring
- *   that "will suppress signups". Instead the corporate domain is checked, and
- *   selling, bulk messaging and publishing are held back until the business is
- *   verified.
- * - A student is verified by their institution, with a document as the fallback for
- *   anyone who does not have an institutional address.
- * - A member of the public is asked almost nothing, because they are here to read.
- *
- * One point in their answer is deliberately still open: whether educators become a
- * separate provider type. That is flagged where it arises rather than decided here.
+ * The shape of the questions is still the client's, from the questionnaire returned
+ * on 9 December: a registered entity and its people for a provider, almost nothing
+ * for a free business member, the institution for a student, and the two agreements
+ * for everybody.
  */
 
 export type IntakeFieldType =
@@ -35,20 +31,26 @@ export type IntakeFieldType =
   | "longtext"
   | "checkbox"
   /** a group of tick boxes, whose answers become tags on the profile */
-  | "checkboxes";
+  | "checkboxes"
+  /** a document the member attaches; the names are held, the files upload on submission */
+  | "file";
 
 export type IntakeField = {
   id: string;
   label: string;
-  /** their "why it matters" — shown as the hint under the question */
+  /** what the answer is for, whether it is required, and how long it is kept */
   why: string;
-  /** their "auto-pass rule" — what the Hub checks, shown in small print */
+  /** shown under the field when it is missing, so the message is the requirement */
   rule?: string;
   type: IntakeFieldType;
   options?: string[];
   required?: boolean;
   /** a field the Hub checks itself rather than asking, such as a registry lookup */
   checked?: boolean;
+  /** file fields only */
+  accept?: string;
+  multiple?: boolean;
+  maxFiles?: number;
 };
 
 export type IntakeSection = {
@@ -58,79 +60,146 @@ export type IntakeSection = {
 
 export type IntakeForm = {
   title: string;
-  intro: string;
   sections: IntakeSection[];
-  /** what this member cannot do until the form is complete */
-  limited: string[];
-  /** shown when the form is complete */
-  published: string;
 };
+
+/**
+ * The note every form carries. Purpose, retention and rights, in the words a data
+ * notice uses rather than the words a product uses.
+ */
+export const DATA_NOTE =
+  "AI Hub South West CIC holds these answers to check listings, to match members with each other, and to report to its funders in aggregate. Answers marked required are needed before publication. They are kept while the account is open and for six months after it closes. You can ask to see or delete them at any time.";
 
 const CONDUCT: IntakeField = {
   id: "conduct",
-  label: "I accept the Hub's listing and conduct rules, and confirm that the content I upload is mine to upload.",
-  why: "Something for the team to act on if something goes wrong.",
+  label: "I accept the listing and conduct rules, and confirm that the material I attach is mine to use.",
+  why: "Purpose: gives the Hub a basis to act on if a listing is challenged. Required before publication.",
+  rule: "Required before publication.",
   type: "checkbox",
   required: true,
 };
 
-/**
- * A group of tick boxes.
- *
- * The client asked for these on 10 December, in every member's form: some questions
- * "are just tick box exercises, because then they become tags as well". They are
- * deliberately not gates — the rule says so out loud — because their purpose is to
- * tune what a member is shown, and to turn the free-text interests questions into
- * something the directory can act on.
- */
+/** Tick boxes that become tags. Never a gate — they tune what somebody is shown. */
 const TAGS = (id: string, label: string, options: string[]): IntakeField => ({
   id,
   label,
-  why: "Each one you tick becomes a tag on your profile, and tags tune what you are shown.",
-  rule: "Nothing to pass — tags only shape what you are shown.",
+  why: "Purpose: to tune what you are shown and to make you findable. Optional.",
   type: "checkboxes",
   options,
+});
+
+const SECTORS = [
+  "Retail and e-commerce",
+  "Manufacturing",
+  "Health and care",
+  "Creative and media",
+  "Construction and trades",
+  "Food and farming",
+  "Logistics",
+  "Finance and professional services",
+  "Education",
+  "Public sector",
+];
+
+const PLACES = [
+  "Plymouth",
+  "Exeter",
+  "Truro",
+  "Bristol",
+  "Bath",
+  "Torbay",
+  "Cornwall, elsewhere",
+  "Devon, elsewhere",
+  "Somerset",
+  "Dorset",
+  "Gloucestershire",
+  "Wiltshire",
+  "Elsewhere in the South West",
+];
+
+const AGREEMENTS = (who: string): IntakeSection => ({
+  title: "Agreements",
+  fields: [
+    {
+      id: "accurate",
+      label: `I confirm the information given here is accurate and that I am authorised to submit it for ${who}.`,
+      why: "Purpose: the basis the Hub relies on when it publishes. Required before publication.",
+      rule: "Required before publication.",
+      type: "checkbox",
+      required: true,
+    },
+    {
+      id: "terms",
+      label: "I accept the terms of use and the privacy notice.",
+      why: "Purpose: records that the terms were shown before submission. Required before publication.",
+      rule: "Required before publication.",
+      type: "checkbox",
+      required: true,
+    },
+    CONDUCT,
+  ],
 });
 
 export const INTAKE: Record<AudienceId, IntakeForm> = {
   // ---------------------------------------------------------------- provider
   provider: {
     title: "Your listing details",
-    intro:
-      "You are joining as a business that sells AI services or products. This is what the Hub checks before your listing goes live, so members can trust what they find. Nothing here is published until it passes.",
     sections: [
       {
         title: "The legal entity",
         fields: [
           {
+            id: "orgKind",
+            label: "How is the organisation set up?",
+            why: "Purpose: identifies what is being listed and which register it is checked against. Required before publication.",
+            rule: "Required before publication.",
+            type: "select",
+            options: [
+              "Limited company",
+              "Limited liability partnership",
+              "Sole trader",
+              "Charity",
+              "Community interest company",
+              "Partnership",
+              "Other",
+            ],
+            required: true,
+          },
+          {
             id: "legalName",
-            label: "What is your legal business name and company registration number?",
-            why: "Confirms a real trading entity.",
-            rule: "Registry lookup returns active, and the name matches.",
+            label: "Registered name",
+            why: "Purpose: the name on the register, used for the company check. Required before publication.",
+            rule: "Required before publication.",
             type: "text",
             required: true,
           },
           {
             id: "tradingName",
-            label: "Is your trading name different from your legal name? If so, what is it?",
-            why: "Prevents obscured ownership.",
-            rule: "Explanation present and consistent.",
+            label: "Trading name, if different",
+            why: "Purpose: the name members see. Optional — leave blank if it is the same.",
             type: "text",
           },
           {
-            id: "registeredAddress",
-            label: "What is your registered address, and your operating address if different?",
-            why: "Confirms location and legitimacy.",
-            rule: "Address matches the registry or is explained.",
-            type: "longtext",
+            id: "companyNumber",
+            label: "Company or charity number",
+            why: "Purpose: verifies the entity against the public register. Required before publication.",
+            rule: "Required before publication.",
+            type: "text",
             required: true,
           },
           {
             id: "vat",
-            label: "What is your VAT or tax ID, if applicable?",
-            why: "Supports payment and compliance checks.",
-            rule: "Valid format, or declared as not registered.",
+            label: "VAT number",
+            why: "Purpose: shown to members who ask for it before an invoice. Optional.",
             type: "text",
+          },
+          {
+            id: "registeredAddress",
+            label: "Registered address",
+            why: "Purpose: the address of record. Only the town is shown publicly. Required before publication.",
+            rule: "Required before publication.",
+            type: "longtext",
+            required: true,
           },
         ],
       },
@@ -139,19 +208,40 @@ export const INTAKE: Record<AudienceId, IntakeForm> = {
         fields: [
           {
             id: "contact",
-            label: "Who is the owner or authorised contact, and what is their role?",
-            why: "Confirms authority to represent the business.",
-            rule: "A named person, their role, and a business email or profile.",
+            label: "Who is the named contact?",
+            why: "Purpose: the person the Hub deals with about this listing. Required before publication.",
+            rule: "Required before publication.",
             type: "text",
             required: true,
           },
           {
+            id: "contactRole",
+            label: "Their role",
+            why: "Purpose: establishes that the contact can act for the organisation. Required before publication.",
+            rule: "Required before publication.",
+            type: "select",
+            options: ["Director", "Owner", "Partner", "Employee", "Agent or consultant"],
+            required: true,
+          },
+          {
             id: "businessEmail",
-            label: "What is your business email, phone number and website?",
-            why: "Confirms a real trading presence.",
-            rule: "A domain email matching the website domain.",
+            label: "Organisation email address",
+            why: "Purpose: verifies the listing against the organisation's own domain, and is where enquiries arrive. Required before publication.",
+            rule: "Required before publication.",
             type: "email",
             required: true,
+          },
+          {
+            id: "phone",
+            label: "Telephone",
+            why: "Purpose: used by the Hub team only, and only if there is a problem with the listing. Not shown publicly. Optional.",
+            type: "tel",
+          },
+          {
+            id: "website",
+            label: "Website",
+            why: "Purpose: shown on the listing, and checked that it resolves. Optional.",
+            type: "url",
           },
         ],
       },
@@ -159,27 +249,88 @@ export const INTAKE: Record<AudienceId, IntakeForm> = {
         title: "The offer",
         fields: [
           {
+            id: "sectors",
+            label: "Which sectors do you work in?",
+            why: "Purpose: matching, and the sectors shown on your listing. Required before publication.",
+            rule: "Select at least one sector.",
+            type: "checkboxes",
+            options: SECTORS,
+            required: true,
+          },
+          {
+            id: "services",
+            label: "What do you do?",
+            why: "Purpose: matching, and the services shown on your profile. Required before publication.",
+            rule: "Select at least one service.",
+            type: "checkboxes",
+            options: [
+              "Strategy and readiness",
+              "Data engineering",
+              "Machine learning models",
+              "Custom software",
+              "Off-the-shelf AI tools",
+              "Automation and workflow",
+              "Training and workshops",
+              "Audit and assurance",
+            ],
+            required: true,
+          },
+          {
             id: "offer",
-            label: "What do you sell, to whom, at what price, and in which areas?",
-            why: "Confirms a fit.",
-            rule: "Category is allowed and the description is specific.",
+            label: "What do you sell, to whom, and in which areas?",
+            why: "Purpose: the opening lines of your listing, and read by the person who checks it. Required before publication.",
+            rule: "Required before publication.",
             type: "longtext",
             required: true,
           },
           {
+            id: "pricing",
+            label: "How is your work priced?",
+            why: "Purpose: shown on the listing so members can judge fit before making contact. Optional.",
+            type: "select",
+            options: [
+              "Fixed price",
+              "Day rate",
+              "Retainer",
+              "Project-based estimate",
+              "Not published",
+            ],
+          },
+          {
+            id: "logo",
+            label: "Your logo",
+            why: "Purpose: shown on your listing. Square or wide, 400 pixels or more. Optional.",
+            type: "file",
+            accept: ".png,.jpg,.jpeg,.svg",
+            maxFiles: 1,
+          },
+          {
             id: "samples",
-            label: "Upload your logo and two sample listings, products or case studies.",
-            why: "Confirms the offer is real and presentable.",
-            rule: "Both supplied, and the content meets the quality standard.",
-            type: "text",
+            label: "Two examples of work",
+            why: "Purpose: evidence for the listing. Documents, images or links. Required before publication.",
+            rule: "Attach two examples.",
+            type: "file",
+            accept: ".pdf,.doc,.docx,.png,.jpg,.jpeg,.txt",
+            multiple: true,
+            maxFiles: 2,
             required: true,
           },
           {
             id: "insurance",
-            label: "Do you hold insurance, a licence or an accreditation required for your category?",
-            why: "Protects members in regulated categories.",
-            rule: "Document uploaded, or the category is not regulated.",
-            type: "text",
+            label: "Do you hold insurance, a licence or an accreditation for your category?",
+            why: "Purpose: shown to members before they commission work in a regulated category. Required before publication.",
+            rule: "Required before publication.",
+            type: "select",
+            options: ["Professional indemnity in place", "Public liability in place", "Arranged on engagement", "None held"],
+            required: true,
+          },
+          {
+            id: "insuranceDoc",
+            label: "Certificate, if you have one",
+            why: "Purpose: held on file with the listing. Optional.",
+            type: "file",
+            accept: ".pdf,.png,.jpg,.jpeg",
+            maxFiles: 1,
           },
           TAGS("providerTags", "Which of these should we put in front of you?", [
             "Enquiries from businesses",
@@ -189,48 +340,76 @@ export const INTAKE: Record<AudienceId, IntakeForm> = {
             "Publishing case studies",
             "Partnering on bids",
           ]),
-          CONDUCT,
         ],
       },
+      AGREEMENTS("this organisation"),
     ],
-    limited: [
-      "Your listing stays out of the directory",
-      "You cannot post events or sell through the Hub yet",
-    ],
-    published:
-      "Once the registry check passes, your email matches your website, your category is allowed and your profile is complete, your listing goes live on its own and the Hub team is told. Anything that needs a person becomes an amber case, not a refusal.",
   },
 
   // ---------------------------------------------------------------- business
   business: {
     title: "About your organisation",
-    intro:
-      "You are here to find, buy or research AI. This is deliberately short: the Hub does not ask a free member for company registration, because that puts people off signing up. What it does check is that you are a real organisation rather than a duplicate or a seller in disguise.",
     sections: [
       {
-        title: "Who you are",
+        title: "The organisation",
         fields: [
           {
-            id: "email",
-            label: "What is your work email address?",
-            why: "Separates genuine business users from casual or duplicate accounts.",
-            rule: "A corporate domain, not a free mailbox.",
-            type: "email",
+            id: "company",
+            label: "Trading name",
+            why: "Purpose: the name shown on your account and in introductions. Required.",
+            rule: "Required before your account is complete.",
+            type: "text",
             required: true,
           },
           {
-            id: "company",
-            label: "Are you a business? If so, what is your company name and website?",
-            why: "Confirms the organisation exists.",
-            rule: "The website resolves and the company name appears on it.",
+            id: "sector",
+            label: "Which sector are you in?",
+            why: "Purpose: matching, and the sector shown on your account. Required.",
+            rule: "Select at least one sector.",
+            type: "checkboxes",
+            options: SECTORS,
+            required: true,
+          },
+          {
+            id: "size",
+            label: "How many people work there?",
+            why: "Purpose: matching, and reporting to funders in aggregate. Optional.",
+            type: "select",
+            options: ["Just me", "2 to 9", "10 to 49", "50 to 249", "250 or more"],
+          },
+          {
+            id: "region",
+            label: "Where are you based?",
+            why: "Purpose: matching by distance, and local events. Required.",
+            rule: "Required before your account is complete.",
+            type: "select",
+            options: PLACES,
+            required: true,
+          },
+          {
+            id: "website",
+            label: "Website",
+            why: "Purpose: shown on your account, and checked that it resolves. Optional.",
+            type: "url",
+          },
+        ],
+      },
+      {
+        title: "The people behind it",
+        fields: [
+          {
+            id: "contact",
+            label: "Who is the named contact?",
+            why: "Purpose: the person the Hub deals with about this account. Required.",
+            rule: "Required before your account is complete.",
             type: "text",
             required: true,
           },
           {
             id: "role",
-            label: "What is your role and department?",
-            why: "Shows relevant intent.",
-            rule: "A role chosen from a defined list.",
+            label: "Their role",
+            why: "Purpose: matching, and to establish that the contact can act for the organisation. Required.",
+            rule: "Required before your account is complete.",
             type: "select",
             options: [
               "Owner or director",
@@ -243,33 +422,19 @@ export const INTAKE: Record<AudienceId, IntakeForm> = {
             ],
             required: true,
           },
-        ],
-      },
-      {
-        title: "The organisation",
-        fields: [
           {
-            id: "size",
-            label: "How many people work there, and in which industry?",
-            why: "Supports segmentation and matching.",
-            rule: "Both completed.",
-            type: "select",
-            options: [
-              "1–9 people",
-              "10–49 people",
-              "50–249 people",
-              "250+ people",
-              "Sole trader",
-            ],
+            id: "businessEmail",
+            label: "Work email address",
+            why: "Purpose: confirms the account belongs to the organisation. A work address is preferred; a free mailbox is accepted. Required.",
+            rule: "Required before your account is complete.",
+            type: "email",
             required: true,
           },
           {
-            id: "region",
-            label: "Which country or region are you buying or operating in?",
-            why: "Supports directory and event relevance.",
-            rule: "A country selected.",
-            type: "text",
-            required: true,
+            id: "phone",
+            label: "Telephone",
+            why: "Purpose: used by the Hub team only if there is a problem with the account. Not shown publicly. Optional.",
+            type: "tel",
           },
         ],
       },
@@ -279,19 +444,37 @@ export const INTAKE: Record<AudienceId, IntakeForm> = {
           {
             id: "sourcing",
             label: "What are you looking to source, solve or research?",
-            why: "Confirms you are a buyer-side member, not a seller in disguise.",
-            rule: "At least one approved category selected.",
+            why: "Purpose: the brief the Hub matches against. Required.",
+            rule: "Required before your account is complete.",
             type: "longtext",
             required: true,
           },
           {
             id: "timing",
-            label: "Are you evaluating a purchase now, in the next six months, or researching?",
-            why: "Distinguishes active demand from browsing.",
-            rule: "One option selected.",
+            label: "When do you need it?",
+            why: "Purpose: matching, and the order results are shown in. Required.",
+            rule: "Required before your account is complete.",
             type: "select",
-            options: ["Evaluating now", "In the next six months", "Researching and browsing"],
+            options: [
+              "Evaluating now",
+              "In the next six months",
+              "Researching and browsing",
+              "No date yet",
+            ],
             required: true,
+          },
+          {
+            id: "budget",
+            label: "Indicative budget",
+            why: "Purpose: matching, and it saves a first conversation. Shown as a band, never as a figure. Optional.",
+            type: "select",
+            options: [
+              "Under £2,000",
+              "£2,000 to £10,000",
+              "£10,000 to £50,000",
+              "Over £50,000",
+              "Not yet decided",
+            ],
           },
           TAGS("businessTags", "What would you like to be sent?", [
             "Courses and education",
@@ -304,55 +487,68 @@ export const INTAKE: Record<AudienceId, IntakeForm> = {
           {
             id: "noScrape",
             label: "I agree not to scrape, resell or solicit members.",
-            why: "Protects the community.",
-            rule: "Accepted.",
+            why: "Purpose: protects the community. Required.",
+            rule: "Required before your account is complete.",
             type: "checkbox",
             required: true,
           },
         ],
       },
+      AGREEMENTS("this organisation"),
     ],
-    limited: [
-      "You cannot sell or publish a listing until your organisation is verified",
-      "You cannot message members in bulk",
-    ],
-    published:
-      "Viewing is open from the moment your email domain and website check out. Selling, publishing and bulk messaging stay switched off until the organisation is verified — which keeps the directory trustworthy without making anyone wait to read.",
   },
 
   // ---------------------------------------------------------------- education
   education: {
     title: "Your student or educator details",
-    intro:
-      "Students are verified through their institution, which is the quickest reliable way to do it. If you do not have an institutional address, a student ID or enrolment letter does the same job a little more slowly.",
     sections: [
       {
-        title: "You",
+        title: "The institution",
         fields: [
           {
-            id: "name",
-            label: "What is your full name and age band?",
-            why: "Confirms eligibility and any safeguarding needs.",
-            rule: "16 and over, or routed through a guardian process.",
-            type: "select",
-            options: ["Under 16", "16–17", "18–24", "25–39", "40+"],
+            id: "institution",
+            label: "Name of the institution",
+            why: "Purpose: identifies the institution and lets the account be checked against it. Required.",
+            rule: "Required before the account is complete.",
+            type: "text",
             required: true,
           },
           {
-            id: "institution",
-            label: "Which institution are you studying at?",
-            why: "Confirms student status.",
-            rule: "Chosen from a list, or entered.",
-            type: "text",
+            id: "kind",
+            label: "What kind of institution is it?",
+            why: "Purpose: matching, and which parts of the Hub are relevant. Required.",
+            rule: "Required before the account is complete.",
+            type: "select",
+            options: [
+              "University",
+              "Further education college",
+              "School",
+              "Sixth form",
+              "Independent training provider",
+              "Other",
+            ],
+            required: true,
+          },
+          {
+            id: "region",
+            label: "Where is it?",
+            why: "Purpose: matching by distance, and local events. Required.",
+            rule: "Required before the account is complete.",
+            type: "select",
+            options: PLACES,
             required: true,
           },
           {
             id: "course",
-            label: "What course and year are you in, and when do you expect to finish?",
-            why: "Confirms current status.",
-            rule: "All three completed.",
+            label: "Course and year, if you are studying",
+            why: "Purpose: matching against placements and projects. Optional.",
             type: "text",
-            required: true,
+          },
+          {
+            id: "website",
+            label: "Website",
+            why: "Purpose: shown on the account, and checked that it resolves. Optional.",
+            type: "url",
           },
         ],
       },
@@ -361,18 +557,18 @@ export const INTAKE: Record<AudienceId, IntakeForm> = {
         fields: [
           {
             id: "institutionalEmail",
-            label: "What is your institutional email address?",
-            why: "The fastest reliable verification.",
-            rule: "A .ac.uk, .edu or recognised institutional domain.",
+            label: "Institutional email address",
+            why: "Purpose: the quickest reliable verification of student or staff status. Required unless a document is attached below.",
+            rule: "Enter an institutional address, or attach proof below.",
             type: "email",
           },
           {
             id: "studentId",
-            label:
-              "If you do not have an institutional email, can you upload a student ID or an enrolment letter?",
-            why: "Covers the legitimate exceptions.",
-            rule: "A document uploaded, for manual or limited approval.",
-            type: "text",
+            label: "Proof of enrolment or employment",
+            why: "Purpose: used where there is no institutional address. A letter, a contract or a student card. Optional.",
+            type: "file",
+            accept: ".pdf,.doc,.docx,.png,.jpg,.jpeg",
+            maxFiles: 1,
           },
         ],
       },
@@ -382,8 +578,8 @@ export const INTAKE: Record<AudienceId, IntakeForm> = {
           {
             id: "lookingFor",
             label: "What are you looking for?",
-            why: "Confirms intended use, and each one becomes a tag on your profile.",
-            rule: "At least one selected.",
+            why: "Purpose: matching, and the tags on the account. Required.",
+            rule: "Select at least one.",
             type: "checkboxes",
             options: [
               "Resources and reading",
@@ -391,50 +587,42 @@ export const INTAKE: Record<AudienceId, IntakeForm> = {
               "Jobs and placements",
               "Mentoring",
               "Meeting people in the field",
+              "Projects with businesses",
             ],
             required: true,
           },
           {
             id: "topics",
-            label: "Which topics or industries interest you?",
-            why: "Supports matching and recommendations, and becomes tags you can be found by.",
-            rule: "At least one selected.",
+            label: "Which subject areas are relevant?",
+            why: "Purpose: matching, and the tags the institution can be found by. Required.",
+            rule: "Select at least one.",
             type: "checkboxes",
-            options: [
-              "Retail and e-commerce",
-              "Manufacturing",
-              "Health and care",
-              "Creative and media",
-              "Construction and trades",
-              "Food and farming",
-              "Logistics",
-              "Finance and professional services",
-            ],
+            options: SECTORS,
             required: true,
           },
-          CONDUCT,
+          {
+            id: "notes",
+            label: "Anything else the Hub should know",
+            why: "Purpose: read by the team when a match is considered. Optional.",
+            type: "longtext",
+          },
         ],
       },
+      AGREEMENTS("this institution"),
     ],
-    limited: ["Student areas stay locked until your institution or your document is confirmed"],
-    published:
-      "An institutional email verifies you on the spot. Without one, your profile goes live in a limited form while the Hub checks the document you upload — usually the same day, and never more than three working days.",
   },
 
   // ---------------------------------------------------------------- curious
   curious: {
     title: "A little about you, optionally",
-    intro:
-      "You are here to read and to look around, and the Hub is not going to get in the way of that. Everything below is optional except the two agreements at the end.",
     sections: [
       {
-        title: "What brought you here",
+        title: "About you",
         fields: [
           {
             id: "interests",
             label: "What are you interested in?",
-            why: "Helps decide what to put in front of you.",
-            rule: "Optional — it only shapes recommendations.",
+            why: "Purpose: to tune the guides, events and people you are shown. Optional.",
             type: "checkboxes",
             options: [
               "Courses and education",
@@ -447,10 +635,17 @@ export const INTAKE: Record<AudienceId, IntakeForm> = {
           },
           {
             id: "region",
-            label: "Which part of the South West are you in?",
-            why: "Supports local events and directory results.",
-            rule: "Optional.",
-            type: "text",
+            label: "Where are you based?",
+            why: "Purpose: matches you to local events and courses. Optional.",
+            type: "select",
+            options: PLACES,
+          },
+          {
+            id: "updates",
+            label: "How would you like to hear from the Hub?",
+            why: "Purpose: to send only what you have asked for. Optional.",
+            type: "checkboxes",
+            options: ["A monthly email", "Events near me", "New guides", "Nothing for now"],
           },
         ],
       },
@@ -459,25 +654,20 @@ export const INTAKE: Record<AudienceId, IntakeForm> = {
         fields: [CONDUCT],
       },
     ],
-    limited: ["Nothing is held back for a public member — reading is always open"],
-    published:
-      "Public reading needs no approval at all. The two agreements are there so the community has something to hold to, not as a gate.",
   },
 };
 
 /** Convenience: every question for a path, flattened. */
 export function allFields(id: AudienceId): IntakeField[] {
-  return INTAKE[id].sections.flatMap((s) => s.fields);
+  return INTAKE[id].sections.flatMap((section) => section.fields);
 }
 
 /**
- * The three outcomes the client set out, applied to what we can actually judge here.
+ * Green when every required answer is present, amber when it is not.
  *
- * Their scheme is green, amber and red. Green and amber are decided by what the
- * member has filled in. Red is not something a form can reach on its own — it comes
- * from a registry check, a sanctions match or a prohibited category — so this
- * returns green or amber only, and the page says plainly that the red checks are
- * the Hub's, not the form's.
+ * The client's scheme has three outcomes. Red is deliberately absent here: red comes
+ * from a check the Hub runs against a register, which is a person's decision and not
+ * something a form can reach on its own.
  */
 export type Outcome = {
   level: "green" | "amber";
@@ -489,8 +679,13 @@ export function outcomeFor(
   id: AudienceId,
   answers: Record<string, string | boolean | string[]>,
 ): Outcome {
-  const missing = allFields(id).filter(
-    (f) => f.required && !String(answers[f.id] ?? "").trim(),
-  );
-  return { level: missing.length === 0 ? "green" : "amber", missing, canPublish: missing.length === 0 };
+  const missing = allFields(id).filter((field) => {
+    if (!field.required) return false;
+    const value = answers[field.id];
+    if (Array.isArray(value)) return value.length === 0;
+    if (typeof value === "boolean") return !value;
+    return !String(value ?? "").trim();
+  });
+  const canPublish = missing.length === 0;
+  return { level: canPublish ? "green" : "amber", missing, canPublish };
 }

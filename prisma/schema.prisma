@@ -1,0 +1,407 @@
+// AI Hub South West — data model.
+//
+// Decisions this reflects, taken 12 December 2026: Postgres on Supabase, Prisma,
+// everything in TypeScript, and posters approved by a person on the team before
+// anything appears on the community board.
+//
+// Three shapes are worth knowing before reading it:
+//   * A Member is an account. An Organisation is a legal thing that an account may
+//     belong to, because a person can leave a company and the company stays.
+//   * A Brief is what somebody asked for; a Match is a brief paired with a person,
+//     with the reason it was chosen kept alongside it. Neither exists without the
+//     other, and the reason is stored, not recomputed, because the platform has to
+//     be able to explain a recommendation after the fact.
+//   * Search records what an account typed. It is what orders the prompts under the
+//     bar, and it is the one piece of personal data here that a member can clear
+//     from their own account.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+// The connection URL is set in prisma7.config.ts, not here — Prisma 7 moved it.
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------- accounts
+
+enum Audience {
+  business // a regional business looking for help
+  provider // sells AI services or products
+  education // a school, college or university
+  public // a member of the public, reading and looking around
+}
+
+enum MemberRole {
+  member
+  team // runs the Hub: reviews listings, approves posters
+  admin
+}
+
+model Member {
+  id            String     @id @default(uuid())
+  authUserId    String?    @unique // Supabase auth id, once accounts are real
+  email         String     @unique
+  emailVerified Boolean    @default(false)
+  displayName   String     @default("")
+  pictureUrl    String?
+  audience      Audience   @default(public)
+  role          MemberRole @default(member)
+
+  // Set when a person on the team has approved this account to post to the board.
+  // Null means they can read and search but not publish.
+  verifiedAt DateTime?
+  verifiedBy String?
+
+  organisationId String?
+  organisation   Organisation? @relation(fields: [organisationId], references: [id], onDelete: SetNull)
+
+  profile     Profile?
+  tags        MemberTag[]
+  listings    Listing[]
+  briefs      Brief[]
+  matches     Match[]        @relation("MatchProvider")
+  searches    Search[]
+  saved       SavedItem[]
+  enquiries   Enquiry[]
+  events      Event[]        @relation("EventAuthor")
+  posts       Opportunity[]  @relation("PostAuthor")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([audience])
+}
+
+/// A legal entity, not an account. The registered details live here so two people
+/// from one company do not have to type them in twice.
+model Organisation {
+  id                String   @id @default(uuid())
+  name              String
+  legalName         String?
+  tradingName       String?
+  kind              OrgKind  @default(other)
+  companyNumber     String?
+  vatNumber         String?
+  registeredAddress String?
+  website           String?
+  phone             String?
+  sectors           String[] @default([])
+
+  members Member[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([name])
+}
+
+enum OrgKind {
+  business
+  university
+  college
+  school
+  council
+  charity
+  hub
+  other
+}
+
+/// What one account says about itself. Separate from Member so the account row
+/// stays small and this can be rewritten freely by the profile page.
+model Profile {
+  memberId  String @id
+  member    Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  about     String @default("") // a few lines on what they do
+  whyHere   String @default("") // the free text that decides what they are shown
+  sector    String @default("")
+  location  String @default("")
+  size      String? // headcount band, for organisations that have one
+
+  updatedAt DateTime @updatedAt
+}
+
+// ---------------------------------------------------------------- tags
+
+/// The tick boxes on the member forms. One table for interests, sectors and
+/// topics; `kind` keeps them apart.
+model Tag {
+  id       String   @id @default(uuid())
+  slug     String   @unique
+  label    String
+  kind     TagKind  @default(interest)
+  members  MemberTag[]
+  events   EventTag[]
+  prompts  Prompt[]
+
+  createdAt DateTime @default(now())
+}
+
+enum TagKind {
+  interest
+  sector
+  topic
+  format // event, workshop, networking
+}
+
+model MemberTag {
+  memberId String
+  tagId    String
+  member   Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  tag      Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([memberId, tagId])
+}
+
+// ---------------------------------------------------------------- listings and review
+
+/// A provider's listing. `status` is the client's green/amber/red, kept as a
+/// five-state field because "published but limited" is a real outcome and a
+/// boolean would lose it.
+model Listing {
+  id      String        @id @default(uuid())
+  memberId String
+  member  Member        @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  status  ListingStatus @default(draft)
+  outcome Outcome?
+
+  headline    String @default("")
+  summary     String @default("")
+  sectors     String[] @default([])
+  references_ String[] @default([]) // two references, as the client asks for
+  insurance   String?
+  conductAt   DateTime? // the conduct agreement, timestamped
+
+  // Filled by whoever on the team reviews it. The registry and sanctions lookups
+  // are run by a person for now; when they are automated this is where to record it.
+  reviewedAt DateTime?
+  reviewedBy String?
+  reviewNote String?
+
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status])
+}
+
+enum ListingStatus {
+  draft
+  review // holding its place in the queue
+  published // green: everything complete, nothing outstanding
+  limited // amber: visible, with the missing part named
+  refused // red: a failed check or a prohibited offer, with a reason
+}
+
+enum Outcome {
+  green
+  amber
+  red
+}
+
+// ---------------------------------------------------------------- briefs and matching
+
+/// What somebody asked for, in their own words. Everything else on the dashboard
+/// is a consequence of one of these.
+model Brief {
+  id       String @id @default(uuid())
+  memberId String
+  member   Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  text      String
+  sector    String?
+  location  String?
+  remoteOk  Boolean @default(true)
+  createdAt DateTime @default(now())
+
+  matches Match[]
+  enquiries Enquiry[]
+
+  @@index([memberId, createdAt])
+}
+
+/// A brief paired with a provider, and the reason. The reason is stored rather than
+/// recomputed: the client's auditors, and anybody asking "why was I shown this",
+/// need the answer as it was given at the time.
+model Match {
+  id         String  @id @default(uuid())
+  briefId    String
+  brief      Brief   @relation(fields: [briefId], references: [id], onDelete: Cascade)
+  providerId String
+  provider   Member  @relation("MatchProvider", fields: [providerId], references: [id], onDelete: Cascade)
+
+  score   Float
+  reasons String[] // plain-English sentences, shown to the member
+  reasonsJson Json? // the structured version of the same, for testing the ranking
+
+  contactedAt DateTime? // null until the member chooses to make contact
+  status      MatchStatus @default(suggested)
+
+  createdAt DateTime @default(now())
+
+  @@unique([briefId, providerId])
+  @@index([providerId])
+}
+
+enum MatchStatus {
+  suggested
+  contacted
+  talking // the client's definition of a match: in conversation
+  closed
+}
+
+// ---------------------------------------------------------------- the board
+
+model Event {
+  id       String    @id @default(uuid())
+  authorId String?
+  author   Member?   @relation("EventAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+
+  title    String
+  blurb    String    @default("")
+  startsAt DateTime
+  endsAt   DateTime?
+  venue    String    @default("")
+  town     String    @default("")
+  imageUrl String?
+  url      String?
+  status   PostStatus @default(pending)
+
+  tags EventTag[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([startsAt])
+  @@index([status])
+}
+
+model EventTag {
+  eventId String
+  tagId   String
+  event   Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  tag     Tag   @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, tagId])
+}
+
+/// Jobs, grants and programmes: the "Active Opportunities" table in the client's
+/// mockup, and the cards under it.
+model Opportunity {
+  id       String          @id @default(uuid())
+  authorId String?
+  author   Member?         @relation("PostAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  orgId    String?
+
+  title    String
+  summary  String          @default("")
+  type     OpportunityType
+  town     String          @default("")
+  remoteOk Boolean         @default(false)
+  seniority String?
+
+  // Money is stored as a range and a label: "£75k – £90k" and "Fully funded" are
+  // both real values and neither is a number.
+  valueLabel String?
+  valueMin   Int?
+  valueMax   Int?
+
+  opensAt   DateTime?
+  closingAt DateTime?
+  url       String?
+  status    PostStatus @default(pending)
+
+  enquiries Enquiry[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([type, status])
+  @@index([closingAt])
+}
+
+enum OpportunityType {
+  job
+  grant
+  program
+  contract
+  volunteering
+}
+
+enum PostStatus {
+  pending // waiting for a person to approve the poster or the post
+  live
+  removed
+}
+
+// ---------------------------------------------------------------- contact and interest
+
+/// Somebody raising a hand: on an opportunity, or on a listing found through a
+/// search. The message goes to the member it is about, never to an address.
+model Enquiry {
+  id       String  @id @default(uuid())
+  memberId String
+  member   Member  @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  opportunityId String?
+  opportunity   Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+  briefId       String?
+  brief         Brief?       @relation(fields: [briefId], references: [id], onDelete: SetNull)
+
+  message String
+  handledAt DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([memberId, createdAt])
+}
+
+model SavedItem {
+  id         String   @id @default(uuid())
+  memberId   String
+  member     Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  targetType String // member | event | opportunity | guide
+  targetId   String
+  createdAt  DateTime @default(now())
+
+  @@unique([memberId, targetType, targetId])
+}
+
+// ---------------------------------------------------------------- search and prompts
+
+/// What an account searched for. Kept so the prompts under the bar can be ordered
+/// for that person, and shown to them as a list they can clear.
+model Search {
+  id        String  @id @default(uuid())
+  memberId  String?
+  member    Member? @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  term      String
+  results   Int     @default(0)
+
+  // What they did next, which is what actually says whether the search worked.
+  clickedType String?
+  clickedId   String?
+
+  createdAt DateTime @default(now())
+
+  @@index([memberId, createdAt])
+  @@index([term])
+}
+
+/// The prompts under the search bar. `weight` is the fallback order for somebody
+/// with no history; once there is history, the ordering is derived from it.
+model Prompt {
+  id       String   @id @default(uuid())
+  text     String
+  audience Audience?
+  tagId    String?
+  tag      Tag?     @relation(fields: [tagId], references: [id], onDelete: SetNull)
+  weight   Int      @default(0)
+  active   Boolean  @default(true)
+
+  createdAt DateTime @default(now())
+
+  @@index([audience, active])
+}

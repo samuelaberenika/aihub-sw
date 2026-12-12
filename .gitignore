@@ -9,3 +9,7 @@ next-env.d.ts
 .vercel
 .DS_Store
 *.tsbuildinfo
+
+# Prisma
+.env
+/generated
