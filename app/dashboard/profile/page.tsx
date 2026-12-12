@@ -28,8 +28,8 @@ import {
  * empty column underneath once it had been done. It sits at the top of the same
  * card, with the fields below it.
  *
- * The Hub's own questions — the listing form for a provider, the short one for a
- * member of the public — are the same page now too, in the section underneath.
+ * The Hub's own questions, the listing form for a provider, the short one for a
+ * member of the public, are the same page now too, in the section underneath.
  *
  * Everything here is saved into this browser, because there is no account store
  * behind the platform yet. The picture is downscaled to a 256px square before it is
@@ -85,7 +85,7 @@ export default function ProfilePage() {
    *
    * It opens on the copy kept when the picture was chosen, so the crop is not applied
    * twice and a filter can be swapped rather than stacked on the one already in it.
-   * If there is no copy — a picture set before this existed — the avatar is used, and
+   * If there is no copy, a picture set before this existed, the avatar is used, and
    * the cropper says so by being what it is.
    */
   const editPicture = () => {
@@ -143,7 +143,7 @@ export default function ProfilePage() {
         {/*
          * The circle is the control. Clicking the picture is the obvious way to
          * change the picture, so the camera badge sits on it and the button that used
-         * to be beside it is gone — which is what frees the space for the fields to
+         * to be beside it is gone, which is what frees the space for the fields to
          * sit alongside instead of underneath.
          */}
         <div className="flex flex-wrap items-center gap-5 border-b border-plum/10 pb-5">

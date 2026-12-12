@@ -9,8 +9,8 @@ import type { AudienceId } from "@/lib/palette";
  *      write, and every tick box becomes a tag, which is what the search and the
  *      recommendations can actually use. Free text is kept for the two or three
  *      questions where the answer is genuinely open.
- *   2. Ask for nothing the form cannot take. Where an answer is a document — a logo,
- *      examples of work, proof of enrolment — the field is a file field, not a
+ *   2. Ask for nothing the form cannot take. Where an answer is a document, a logo,
+ *      examples of work, proof of enrolment, the field is a file field, not a
  *      sentence asking somebody to describe it.
  *   3. Write the note under each question the way a form has to write it: what the
  *      answer is for, whether it is required before publication, and how long it is
@@ -79,7 +79,7 @@ const CONDUCT: IntakeField = {
   required: true,
 };
 
-/** Tick boxes that become tags. Never a gate — they tune what somebody is shown. */
+/** Tick boxes that become tags. Never a gate, they tune what somebody is shown. */
 const TAGS = (id: string, label: string, options: string[]): IntakeField => ({
   id,
   label,
@@ -176,7 +176,7 @@ export const INTAKE: Record<AudienceId, IntakeForm> = {
           {
             id: "tradingName",
             label: "Trading name, if different",
-            why: "Purpose: the name members see. Optional — leave blank if it is the same.",
+            why: "Purpose: the name members see. Optional. Leave blank if it is the same.",
             type: "text",
           },
           {

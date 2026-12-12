@@ -5,7 +5,7 @@
  * buttons need no extra requests and stay sharp on any screen. Both companies
  * publish rules for how their marks may be used, and the short version is: use the
  * supplied artwork unaltered, keep its own proportions, and leave it clear of the
- * button edge. Nothing here is redrawn or recoloured — including LinkedIn's blue,
+ * button edge. Nothing here is redrawn or recoloured, including LinkedIn's blue,
  * which is their brand value rather than one of the Hub's.
  *
  * Both marks are decorative. The button next to them already says "Continue with

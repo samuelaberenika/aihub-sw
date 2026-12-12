@@ -25,7 +25,7 @@ import { cn } from "@/lib/utils";
  *
  * The section names are the same words the wireframes use for the panels on the
  * page, so the menu and the page agree with each other. Then the two account pages
- * — messages, and customising the profile — and finally the way out of the account.
+ *, messages, and customising the profile, and finally the way out of the account.
  *
  * Everything links to something that exists: the dashboard's own sections are
  * anchors on the overview, the account pages are real routes, and sign-out points at
@@ -34,7 +34,7 @@ import { cn } from "@/lib/utils";
  *
  * The artwork needs a word on the theme. The Hub's lock-up is black ink, which
  * disappears against a graphite rail, so it is inverted in dark mode; the mark is
- * brand plum, which is too dark to read there, so it is lifted. Neither is redrawn —
+ * brand plum, which is too dark to read there, so it is lifted. Neither is redrawn,
  * the client's artwork is the client's artwork.
  */
 export type NavItem = { label: string; href: string; icon: React.ReactNode };
@@ -112,7 +112,7 @@ export const LogoIcon = () => (
     // the overview, not the public site: the platform is where you are, and the
     // public pages are somewhere you arrived from
     href="/dashboard"
-    aria-label="AI Hub South West — your overview"
+    aria-label="AI Hub South West: your overview"
     className="relative z-20 flex shrink-0 items-center py-1"
   >
     <Image
@@ -127,14 +127,14 @@ export const LogoIcon = () => (
 );
 
 /**
- * The Hub's own lock-up — the mark and the client's wordmark artwork — for the open
+ * The Hub's own lock-up, the mark and the client's wordmark artwork, for the open
  * sidebar. The wordmark is used as artwork rather than re-set in a font, which the
  * brand sheet is explicit about.
  */
 export const Logo = () => (
   <Link
     href="/dashboard"
-    aria-label="AI Hub South West — your overview"
+    aria-label="AI Hub South West: your overview"
     className="relative z-20 flex items-center py-1"
   >
     <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center">

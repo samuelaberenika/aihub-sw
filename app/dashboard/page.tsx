@@ -22,8 +22,8 @@ import { readDraft } from "@/lib/signup-flow";
 /**
  * The dashboard a person lands on after signing up.
  *
- * The main feature sits at the centre — saying what you need and being shown who can
- * help, over the dot pattern — with what has happened so far and the Hub's writing
+ * The main feature sits at the centre, saying what you need and being shown who can
+ * help, over the dot pattern, with what has happened so far and the Hub's writing
  * beneath it. What goes in the side column is the account's own choice: any of the
  * panels can be moved there, and turning them all off leaves the page as just the
  * box with everything below it. The choice is remembered per browser.
@@ -128,7 +128,7 @@ const CONTENT: Record<
       {
         title: "Training the team on AI",
         when: "last week",
-        summary: "Listed but not sent this one — the brief asked for classroom experience.",
+        summary: "Listed but not sent this one. The brief asked for classroom experience.",
       },
     ],
     rail: {
@@ -214,7 +214,7 @@ const CONTENT: Record<
         because: "you read the guide on getting a quote",
       },
       profilePrompt:
-        "You have a light profile — just an email address.",
+        "You have a light profile, just an email address.",
     },
   },
 };
@@ -231,7 +231,7 @@ const POSTS = [
     title: "Does a match need to be local?",
     date: "18 Nov",
     tag: "Guide",
-    blurb: "Why distance matters less than people expect for most AI work — and when it really does.",
+    blurb: "Why distance matters less than people expect for most AI work, and when it really does.",
   },
   {
     title: "Harbour Print found a data person, then a workshop",
@@ -345,7 +345,7 @@ export default function DashboardPage() {
           <li key={s.name} className="flex items-center gap-3">
             <span aria-hidden="true" className="h-9 w-9 shrink-0 rounded-lg bg-periwinkle/50" />
             <span className="truncate text-sm text-ink">
-              {s.name} <span className="text-ink/60">— {s.place}</span>
+              {s.name} <span className="text-ink/60">, {s.place}</span>
             </span>
           </li>
         ))}

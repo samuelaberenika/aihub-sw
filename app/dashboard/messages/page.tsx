@@ -34,7 +34,7 @@ import { readProfile } from "@/lib/dashboard-prefs";
  * accepted, and a file that is not on the list is refused with the reason rather
  * than silently dropped. The rules live in lib/attachments.ts.
  *
- * Sending is still not wired up — there is no message store yet — and the page says
+ * Sending is still not wired up, there is no message store yet, and the page says
  * so on submit rather than pretending.
  */
 
@@ -52,7 +52,7 @@ const THREADS = [
   {
     from: "Matt Fleming",
     subject: "Re: Quotes and follow-up",
-    preview: "Happy to introduce you to Dan — shall I copy you both in on Monday?",
+    preview: "Happy to introduce you to Dan. Shall I copy you both in on Monday?",
     when: "12 Nov",
     unread: true,
   },
@@ -142,7 +142,7 @@ New message
             <select id="to" value={to} onChange={(e) => setTo(e.target.value)} className={field}>
               {PEOPLE.map((p) => (
                 <option key={p.name} value={p.name}>
-                  {p.name} — {p.role}
+                  {p.name}, {p.role}
                 </option>
               ))}
             </select>

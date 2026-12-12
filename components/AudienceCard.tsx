@@ -10,7 +10,7 @@ import type { Audience } from "@/lib/palette";
  *
  * The foreground colours are written out rather than taken from the theme, and that
  * is deliberate. These fills are fixed brand colours that do not change between the
- * light and dark themes, so their text must not change either — the page's ink
+ * light and dark themes, so their text must not change either, the page's ink
  * token turns near-white in dark mode, which on coral or yellow leaves white on
  * white. A fill that does not follow the theme cannot have text that does.
  */

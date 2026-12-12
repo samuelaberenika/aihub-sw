@@ -6,13 +6,13 @@ import { cn } from "@/lib/utils";
  * The client asked for their own icon to carry the "go on and read this" arrows
  * rather than a stock glyph, and it earns its place: a link that points somewhere
  * still looks like the Hub pointing there, instead of like every other site's
- * chevron. It is used wherever a control means "there is more through here" — the
+ * chevron. It is used wherever a control means "there is more through here", the
  * secondary link under the box, the read-more links on the articles, and the panel
  * buttons.
  *
  * Inlined rather than loaded from public/, for two reasons. It fills with
- * `currentColor`, so it takes the colour of whatever it sits in — plum inside a
- * link, ink inside a panel, light in dark mode — with no filter and no second file.
+ * `currentColor`, so it takes the colour of whatever it sits in: plum inside a
+ * link, ink inside a panel, light in dark mode, with no filter and no second file.
  * And at this size the path costs less than the request would.
  *
  * Decorative by definition: the words beside it already say where the link goes, so

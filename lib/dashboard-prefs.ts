@@ -27,8 +27,8 @@ const DEFAULT_RAIL: RailPanel[] = ["saved", "recommended", "profile"];
 /**
  * A notice that something was written.
  *
- * Several places keep a copy of what was saved — the rail shows the account's name
- * and picture — and they would otherwise go stale until the next page load, which
+ * Several places keep a copy of what was saved, the rail shows the account's name
+ * and picture, and they would otherwise go stale until the next page load, which
  * reads as the save not having worked. The writers dispatch this, so no caller has
  * to remember to tell anyone.
  */
@@ -84,7 +84,7 @@ export function writeRail(panels: RailPanel[]): void {
 }
 
 /** The profile picture, as a data URL. Small enough for localStorage because it is
- *  downscaled before it is stored — a full-size photo would blow the quota. */
+ *  downscaled before it is stored, a full-size photo would blow the quota. */
 export function readAvatar(): string | null {
   const stored = read<string | null>(KEYS.avatar, null);
   return typeof stored === "string" && stored.startsWith("data:image/") ? stored : null;
@@ -107,7 +107,7 @@ export function writeAvatar(dataUrl: string | null): void {
  * The picture as it was chosen, kept for editing.
  *
  * The avatar is a 256px circle, which is the right size for a circle and the wrong
- * size to edit from — opening the editor on it would mean cropping a crop, and
+ * size to edit from, opening the editor on it would mean cropping a crop, and
  * applying a filter to it would stack the filter on one already baked in. This holds
  * the picture before any of that: fit inside 1024px, a few hundred kilobytes, which
  * the browser's store can hold beside the avatar.
@@ -283,7 +283,7 @@ export function isUntouched(ops: PictureOps): boolean {
  * a slider would be felt on a laptop, never mind a phone.
  *
  * `ctx.filter` does the colour work. It is supported in every current browser, and
- * where it is not the picture simply comes through untouched — a picture that is not
+ * where it is not the picture simply comes through untouched, a picture that is not
  * filtered is a mild disappointment, whereas a picture that fails to load is a bug.
  */
 export async function renderPicture(
