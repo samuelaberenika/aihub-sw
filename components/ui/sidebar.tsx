@@ -62,7 +62,7 @@ const CLOSE_DELAY_MS = 260;
 
 /** One curve and one duration for everything the rail moves, so they cannot drift. */
 const EASE = "cubic-bezier(0.32,0.72,0,1)";
-const SLIDE = `transition-[width,box-shadow] duration-[420ms] ease-[${EASE}] motion-reduce:duration-0`;
+const SLIDE = `transition-[width,box-shadow] duration-[340ms] ease-[${EASE}] motion-reduce:duration-0`;
 
 const RAIL_WIDTH = 68;
 const PANEL_WIDTH = 276;

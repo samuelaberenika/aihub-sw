@@ -164,11 +164,10 @@ export function ListingForm() {
                     }}
                     className="sr-only"
                   />
-                  {chosen ? (
-                    <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  ) : (
-                    <Plus className="h-3 w-3 shrink-0 text-ink/40" aria-hidden="true" />
-                  )}
+                  <span className="icon-swap h-3 w-3 shrink-0">
+                    <Check className="h-3 w-3" data-shown={chosen} aria-hidden="true" />
+                    <Plus className="h-3 w-3 text-ink/40" data-shown={!chosen} aria-hidden="true" />
+                  </span>
                   {option}
                 </label>
               );

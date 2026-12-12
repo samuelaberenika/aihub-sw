@@ -42,16 +42,30 @@ export function ThemeToggle({
 }) {
   const [theme, setTheme] = useState<Theme>("light");
   const [ready, setReady] = useState(false);
+  /* how many times this switch has been used on this machine. Motion restraint:
+   * the fifth flip onwards simply changes, because by then the person knows. */
+  const [uses, setUses] = useState(5);
 
   useEffect(() => {
     setTheme(currentTheme());
     setReady(true);
+    try {
+      setUses(Number(window.localStorage.getItem("aihub.theme.uses") ?? "0"));
+    } catch {
+      // private browsing can refuse to read; the switch just keeps its animation
+    }
   }, []);
 
   const flip = () => {
     const next: Theme = theme === "dark" ? "light" : "dark";
     setTheme(next);
     applyTheme(next);
+    try {
+      window.localStorage.setItem("aihub.theme.uses", String(uses + 1));
+    } catch {
+      // nothing to do if the browser refuses to write; the theme still applied
+    }
+    setUses((n) => n + 1);
   };
 
   const isDark = theme === "dark";
@@ -71,11 +85,10 @@ export function ThemeToggle({
           !ready && "invisible",
         )}
       >
-        {isDark ? (
-          <Sun className="h-5 w-5" aria-hidden="true" />
-        ) : (
-          <Moon className="h-5 w-5" aria-hidden="true" />
-        )}
+        <span className={cn("icon-swap h-5 w-5", uses >= 5 && "motion-off")}>
+          <Sun className="h-5 w-5" data-shown={isDark} aria-hidden="true" />
+          <Moon className="h-5 w-5" data-shown={!isDark} aria-hidden="true" />
+        </span>
       </button>
     );
   }
@@ -92,8 +105,9 @@ export function ThemeToggle({
         !ready && "invisible",
       )}
     >
-      <span className="flex h-5 w-5 shrink-0 items-center justify-center" aria-hidden="true">
-        {isDark ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+      <span className={cn("icon-swap h-5 w-5 shrink-0", uses >= 5 && "motion-off")} aria-hidden="true">
+        <Moon className="h-5 w-5" data-shown={isDark} />
+        <Sun className="h-5 w-5" data-shown={!isDark} />
       </span>
       <span className="whitespace-pre">Dark mode</span>
       <span

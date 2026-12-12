@@ -102,3 +102,55 @@ h2.eyebrow {
       color 200ms ease;
   }
 }
+
+
+/* -------------------------------------------------------------------- motion
+ *
+ * Four ways to answer somebody, all of them under Doherty's 400ms, and none of
+ * them the only answer: every state change here also carries a colour, a tick or
+ * a word, so the cue survives for anyone who cannot see the movement.
+ */
+
+/* Press: 0.96 under the finger, in place. Nothing reflows, so the eye keeps it. */
+.press { transition: transform 180ms cubic-bezier(0.2, 0, 0, 1); }
+.press:active { transform: scale(0.96); }
+
+/* Settle: release overshoots a little and comes back. A control that stops dead
+ * reads as broken; a small rebound reads as elastic, which is the resistance
+ * a real thing gives back. */
+@keyframes settle {
+  0% { transform: scale(0.96); }
+  55% { transform: scale(1.035); }
+  100% { transform: scale(1); }
+}
+.settle { animation: settle 320ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+/* Confirm: a ring leaves the control when the work lands. It is the same element
+ * growing rather than a message appearing somewhere else. */
+@keyframes confirm-ring {
+  0% { transform: scale(0.9); opacity: 0.55; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+.confirm-ring { animation: confirm-ring 380ms cubic-bezier(0.2, 0, 0, 1) forwards; }
+
+/* Icon swap: both icons stay in the DOM, stacked. The change is carried by a blur
+ * as well as a fade and a scale, which reads as one shape becoming another rather
+ * than two pictures cutting. */
+.icon-swap { position: relative; display: inline-grid; place-items: center; }
+.icon-swap > * {
+  grid-area: 1 / 1;
+  transition: opacity 180ms cubic-bezier(0.2, 0, 0, 1),
+    transform 180ms cubic-bezier(0.2, 0, 0, 1), filter 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+.icon-swap > [data-shown="false"] { opacity: 0; transform: scale(0.25); filter: blur(4px); }
+
+/* The more a thing is used, the less it should perform. After five goes at the
+ * theme switch it simply changes. */
+.motion-off, .motion-off * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .press, .settle, .confirm-ring, .icon-swap > * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
