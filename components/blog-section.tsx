@@ -50,7 +50,7 @@ export function BlogSection({
       <div className="flex items-baseline justify-between gap-3">
         <h2
           id="blog-heading"
-          className={`flex items-center gap-2 font-normal tracking-tight text-plum ${compact ? "text-sm" : "text-2xl"}`}
+          className={`flex items-center gap-2 font-normal tracking-tight text-ink ${compact ? "text-sm" : "text-2xl"}`}
         >
           {/* The newspaper reads as "there is a blog here" at a glance, which a
               document icon never did. */}
