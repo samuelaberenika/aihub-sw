@@ -275,7 +275,7 @@ export function RegionalHighlights({
           {events.map((event) => (
             <li
               key={event.id}
-              className="min-w-0 shrink-0 basis-[85%] snap-start sm:basis-[max(240px,45%)]"
+              className="min-w-0 shrink-0 basis-[59.5%] snap-start sm:basis-[max(168px,31.5%)]"
             >
               <EventCard event={event} />
             </li>
