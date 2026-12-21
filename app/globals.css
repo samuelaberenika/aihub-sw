@@ -58,6 +58,24 @@
   color-scheme: dark;
 }
 
+
+/*
+ * Expanded sidebar palette based on the client's mockup.
+ * Scoped to the open sidebar so the rest of the application
+ * retains its original light or dark theme.
+ */
+.sidebar-open-theme {
+  --rail: 253 244 255;
+  --ink: 33 33 32;
+  --plum: 99 21 73;
+  --action: 99 21 73;
+  --teal: 34 86 82;
+
+  color: rgb(var(--ink));
+  color-scheme: light;
+}
+
+
 /*
  * Base typography and background for the whole app.
  *
