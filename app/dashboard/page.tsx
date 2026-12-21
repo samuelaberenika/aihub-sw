@@ -337,10 +337,10 @@ export default function DashboardPage() {
       <div className="flex items-baseline justify-between gap-3">
         <h1
           id="matches-heading"
-          className="flex items-center gap-2 text-lg font-normal tracking-tight text-plum"
+          className="flex items-center gap-2 text-2xl font-normal tracking-tight text-plum"
         >
           <Users
-            className="h-5 w-5 shrink-0"
+            className="h-6 w-6 shrink-0"
             aria-hidden="true"
           />
 

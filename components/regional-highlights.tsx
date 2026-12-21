@@ -215,8 +215,9 @@ export function RegionalHighlights({
 
         <h2
           id={headingId}
-          className="font-display text-2xl font-semibold text-ink"
+          className="flex items-center gap-2 font-display text-2xl font-semibold text-ink"
         >
+          <CalendarDays className="h-6 w-6 shrink-0" aria-hidden="true" />
           Regional Highlights
         </h2>
 

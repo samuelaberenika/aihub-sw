@@ -80,8 +80,8 @@ export function ThemeToggle({
         title={label}
         // hidden until the real value is known, so it never renders the wrong icon
         className={cn(
-          "flex h-10 w-10 items-center justify-center rounded-lg text-ink transition-colors hover:bg-plum/10",
-          outlined && "border border-plum/25 bg-card shadow-sm hover:border-plum/45",
+          "flex h-10 w-10 items-center justify-center rounded-lg text-[#212120] transition-colors hover:bg-[#631549]/10",
+          outlined && "border border-[#631549]/25 bg-white/60 shadow-sm hover:border-[#631549]/45",
           !ready && "invisible",
         )}
       >
@@ -101,7 +101,7 @@ export function ThemeToggle({
       aria-checked={isDark}
       aria-label={label}
       className={cn(
-        "flex min-h-10 w-full items-center gap-3 rounded-lg px-2 py-2 text-sm font-medium text-ink transition-colors hover:bg-plum/10",
+        "flex min-h-10 w-full items-center gap-3 rounded-lg px-2 py-2 text-sm font-medium text-[#212120] transition-colors hover:bg-[#631549]/10",
         !ready && "invisible",
       )}
     >
@@ -114,12 +114,12 @@ export function ThemeToggle({
         aria-hidden="true"
         className={cn(
           "ml-auto flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200",
-          isDark ? "bg-action" : "bg-plum/20",
+          isDark ? "bg-[#631549]" : "bg-[#631549]/20",
         )}
       >
         <span
           className={cn(
-            "h-4 w-4 rounded-full bg-card shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:duration-0",
+            "h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:duration-0",
             isDark ? "translate-x-4" : "translate-x-0",
           )}
         />
