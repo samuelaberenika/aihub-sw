@@ -294,7 +294,7 @@ export default function DashboardPage() {
           id="matches-heading"
           className="flex items-center gap-2 text-2xl font-normal tracking-tight text-plum"
         >
-          <Users className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <Users className="h-6 w-6 shrink-0" aria-hidden="true" />
           {content.lead}
         </h1>
         <span className="text-xs font-medium text-ink/60">Example</span>
