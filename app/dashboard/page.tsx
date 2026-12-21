@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -15,6 +16,7 @@ import { MatchCard } from "@/components/MatchCard";
 import { TONE_ORDER } from "@/lib/washes";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { MainFeature } from "@/components/main-feature";
+import { RegionalHighlights } from "@/components/regional-highlights";
 import Notice from "@/components/Notice";
 import { RailChooser, RailChooserTrigger } from "@/components/rail-chooser";
 import { readRail, writeRail, type RailPanel } from "@/lib/dashboard-prefs";
@@ -35,7 +37,12 @@ import { readDraft } from "@/lib/signup-flow";
  * page says so rather than passing it off as live.
  */
 
-type Match = { title: string; when: string; summary: string; action?: string };
+type Match = {
+  title: string;
+  when: string;
+  summary: string;
+  action?: string;
+};
 
 type Feature = {
   eyebrow: string;
@@ -49,7 +56,11 @@ type Feature = {
 type Rail = {
   savedTitle: string;
   saved: { name: string; place: string }[];
-  recommendation: { label: string; title: string; because: string };
+  recommendation: {
+    label: string;
+    title: string;
+    because: string;
+  };
   profilePrompt: string;
 };
 
@@ -98,12 +109,14 @@ const CONTENT: Record<
       recommendation: {
         label: "Worth a look",
         title: "“Quotes without the evenings” workshop · 4 Dec",
-        because: "you asked about quoting and two firms like yours are going",
+        because:
+          "you asked about quoting and two firms like yours are going",
       },
       profilePrompt:
         "Business name, sector and location are not filled in yet.",
     },
   },
+
   provider: {
     lead: "Your enquiries",
     feature: {
@@ -130,7 +143,8 @@ const CONTENT: Record<
       {
         title: "Training the team on AI",
         when: "last week",
-        summary: "Listed but not sent this one. The brief asked for classroom experience.",
+        summary:
+          "Listed but not sent this one. The brief asked for classroom experience.",
       },
     ],
     rail: {
@@ -139,12 +153,14 @@ const CONTENT: Record<
       recommendation: {
         label: "Worth a look",
         title: "“Getting started with AI” · 11 Dec",
-        because: "three of your enquiries this month were about getting started",
+        because:
+          "three of your enquiries this month were about getting started",
       },
       profilePrompt:
         "Two references and the sectors you work in, and the listing can go live as soon as the review clears.",
     },
   },
+
   education: {
     lead: "Placements and projects",
     feature: {
@@ -160,12 +176,14 @@ const CONTENT: Record<
       {
         title: "Industry speaker for March",
         when: "10 days ago",
-        summary: "4 providers, 1 confirmed. Two asked for the date first.",
+        summary:
+          "4 providers, 1 confirmed. Two asked for the date first.",
       },
       {
         title: "Work experience placements",
         when: "3 weeks ago",
-        summary: "6 providers, 3 replied. Nobody has agreed a start date yet.",
+        summary:
+          "6 providers, 3 replied. Nobody has agreed a start date yet.",
         action: "Chase the three who replied",
       },
     ],
@@ -175,19 +193,22 @@ const CONTENT: Record<
       recommendation: {
         label: "Worth a look",
         title: "“AI in the classroom, honestly” · 8 Dec",
-        because: "you asked for speakers who can talk to students without the hype",
+        because:
+          "you asked for speakers who can talk to students without the hype",
       },
       profilePrompt:
         "Add your institution, the age groups you teach and the subjects you want covered.",
     },
   },
+
   curious: {
     lead: "Simple guides",
     feature: {
       eyebrow: "Start here",
       title: "Ask the question you have been meaning to ask",
       hint: "You can describe it in plain English. Nothing is sent to anyone, and we will say if AI is not the right answer.",
-      placeholder: "e.g. Is AI actually going to help me write quotes, or am I wasting my time?",
+      placeholder:
+        "e.g. Is AI actually going to help me write quotes, or am I wasting my time?",
       cta: "Ask",
       secondary: "Read the guides",
     },
@@ -201,7 +222,8 @@ const CONTENT: Record<
       {
         title: "When to ask a person instead",
         when: "Then this",
-        summary: "Four questions worth asking before you trust an answer from a machine.",
+        summary:
+          "Four questions worth asking before you trust an answer from a machine.",
       },
     ],
     rail: {
@@ -227,43 +249,65 @@ const POSTS = [
     title: "Choosing a first project that pays for itself",
     date: "24 Nov",
     tag: "Guide",
-    blurb: "Three small jobs worth automating first, and how to tell whether it worked.",
+    blurb:
+      "Three small jobs worth automating first, and how to tell whether it worked.",
   },
   {
     title: "Does a match need to be local?",
     date: "18 Nov",
     tag: "Guide",
-    blurb: "Why distance matters less than people expect for most AI work, and when it really does.",
+    blurb:
+      "Why distance matters less than people expect for most AI work, and when it really does.",
   },
   {
     title: "Harbour Print found a data person, then a workshop",
     date: "11 Nov",
     tag: "Case study",
-    blurb: "One member's two matches, and what they would do differently next time.",
+    blurb:
+      "One member's two matches, and what they would do differently next time.",
   },
   {
     title: "The plain-English AI glossary",
     date: "4 Nov",
     tag: "Guide",
-    blurb: "Fourteen words you will keep hearing, in the order you will hear them.",
+    blurb:
+      "Fourteen words you will keep hearing, in the order you will hear them.",
   },
 ];
 
 const NOTES = [
-  { label: "Coming up", title: "“Quotes without the evenings” workshop · 4 Dec" },
-  { label: "How it works", title: "What a match is, in two minutes" },
-  { label: "Your account", title: "Keeping your profile up to date" },
+  {
+    label: "Coming up",
+    title: "“Quotes without the evenings” workshop · 4 Dec",
+  },
+  {
+    label: "How it works",
+    title: "What a match is, in two minutes",
+  },
+  {
+    label: "Your account",
+    title: "Keeping your profile up to date",
+  },
 ];
 
 export default function DashboardPage() {
-  const [audience, setAudience] = useState<Audience | undefined>(undefined);
-  const [rail, setRail] = useState<RailPanel[]>(["saved", "recommended", "profile"]);
+  const [audience, setAudience] = useState<Audience | undefined>(
+    undefined
+  );
+
+  const [rail, setRail] = useState<RailPanel[]>([
+    "saved",
+    "recommended",
+    "profile",
+  ]);
+
   const [chooserOpen, setChooserOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
   // Read the journey details and the saved layout once the page is running.
   useEffect(() => {
     const draft = readDraft();
+
     setAudience(audienceById(draft.audience));
     setRail(readRail());
     setLoaded(true);
@@ -273,6 +317,7 @@ export default function DashboardPage() {
     setRail(next);
     writeRail(next);
   };
+
   const inRail = (id: RailPanel) => rail.includes(id);
   const hasRail = rail.length > 0;
 
@@ -294,10 +339,17 @@ export default function DashboardPage() {
           id="matches-heading"
           className="flex items-center gap-2 text-2xl font-normal tracking-tight text-ink"
         >
-          <Users className="h-6 w-6 shrink-0" aria-hidden="true" />
+          <Users
+            className="h-6 w-6 shrink-0"
+            aria-hidden="true"
+          />
+
           {content.lead}
         </h1>
-        <span className="text-xs font-medium text-ink/60">Example</span>
+
+        <span className="text-xs font-medium text-ink/60">
+          Example
+        </span>
       </div>
 
       <ul className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -321,16 +373,34 @@ export default function DashboardPage() {
       aria-labelledby="saved-heading"
       className="rounded-xl border border-plum/20 bg-card p-4"
     >
-      <h2 id="saved-heading" className="text-sm flex items-center gap-2 font-sans font-semibold text-ink">
-        <Bookmark className="h-4 w-4 shrink-0" aria-hidden="true" />
-{content.rail.savedTitle}
+      <h2
+        id="saved-heading"
+        className="text-sm flex items-center gap-2 font-sans font-semibold text-ink"
+      >
+        <Bookmark
+          className="h-4 w-4 shrink-0"
+          aria-hidden="true"
+        />
+
+        {content.rail.savedTitle}
       </h2>
+
       <ul className="mt-3 flex flex-col gap-2">
         {content.rail.saved.map((s) => (
-          <li key={s.name} className="flex items-center gap-3">
-            <span aria-hidden="true" className="h-9 w-9 shrink-0 rounded-lg bg-periwinkle/50" />
+          <li
+            key={s.name}
+            className="flex items-center gap-3"
+          >
+            <span
+              aria-hidden="true"
+              className="h-9 w-9 shrink-0 rounded-lg bg-periwinkle/50"
+            />
+
             <span className="truncate text-sm text-ink">
-              {s.name} <span className="text-ink/60">, {s.place}</span>
+              {s.name}{" "}
+              <span className="text-ink/60">
+                , {s.place}
+              </span>
             </span>
           </li>
         ))}
@@ -348,16 +418,32 @@ export default function DashboardPage() {
         id="rec-heading"
         className="eyebrow flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-plum"
       >
-        <Sparkles className="h-4 w-4" aria-hidden="true" />
+        <Sparkles
+          className="h-4 w-4"
+          aria-hidden="true"
+        />
+
         AI recommended
       </h2>
-      <p className="mt-3 text-sm font-semibold text-ink">{content.rail.recommendation.label}</p>
+
+      <p className="mt-3 text-sm font-semibold text-ink">
+        {content.rail.recommendation.label}
+      </p>
+
       <p className="mt-1 flex items-start gap-2 text-sm text-ink/80">
-        <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-plum" aria-hidden="true" />
+        <CalendarDays
+          className="mt-0.5 h-4 w-4 shrink-0 text-plum"
+          aria-hidden="true"
+        />
+
         {content.rail.recommendation.title}
       </p>
+
       <p className="mt-2 text-sm text-ink/70">
-        <span className="font-semibold text-ink">Because</span> {content.rail.recommendation.because}.
+        <span className="font-semibold text-ink">
+          Because
+        </span>{" "}
+        {content.rail.recommendation.because}.
       </p>
     </section>
   );
@@ -368,24 +454,44 @@ export default function DashboardPage() {
       aria-labelledby="profile-heading"
       className="rounded-xl border border-plum/20 bg-card p-4"
     >
-      <h2 id="profile-heading" className="text-sm flex items-center gap-2 font-sans font-semibold text-ink">
-        <UserCog className="h-4 w-4 shrink-0" aria-hidden="true" />
-Your profile
+      <h2
+        id="profile-heading"
+        className="text-sm flex items-center gap-2 font-sans font-semibold text-ink"
+      >
+        <UserCog
+          className="h-4 w-4 shrink-0"
+          aria-hidden="true"
+        />
+
+        Your profile
       </h2>
-      <p className="mt-2 text-sm text-ink/80">{content.rail.profilePrompt}</p>
+
+      <p className="mt-2 text-sm text-ink/80">
+        {content.rail.profilePrompt}
+      </p>
+
       {awaitingReview ? (
         <p className="mt-2 text-sm text-ink/70">
           Your listing is in review.
         </p>
       ) : null}
+
       {/* For a provider this panel is where the listing is kept, so the button goes
           straight to the questions on the profile; everybody else lands at the top
           of the same page. Either way it is one place, out of the journey. */}
+
       <Link
-        href={id === "provider" ? "/dashboard/profile#listing" : "/dashboard/profile"}
+        href={
+          id === "provider"
+            ? "/dashboard/profile#listing"
+            : "/dashboard/profile"
+        }
         className="mt-3 flex min-h-10 w-full items-center justify-center gap-1 rounded-lg border border-plum/30 px-3 py-2 text-sm font-medium text-plum transition-colors hover:bg-plum/10"
       >
-        {id === "provider" ? "Update your listing" : "Add details"}
+        {id === "provider"
+          ? "Update your listing"
+          : "Add details"}
+
         <BrandArrow className="h-[13px] w-[13px]" />
       </Link>
     </section>
@@ -395,7 +501,10 @@ Your profile
     <DashboardShell activeHref="/dashboard">
       {chooserOpen ? (
         <div className="mb-4">
-          <RailChooser value={rail} onChange={updateRail} />
+          <RailChooser
+            value={rail}
+            onChange={updateRail}
+          />
         </div>
       ) : null}
 
@@ -403,9 +512,14 @@ Your profile
         <div className="mb-4">
           <Notice tone="info">
             No path has been chosen yet.{" "}
-            <Link href="/choose" className="font-semibold text-plum underline">
+
+            <Link
+              href="/choose"
+              className="font-semibold text-plum underline"
+            >
               Choose one
             </Link>{" "}
+
             to see the dashboard that fits you.
           </Notice>
         </div>
@@ -413,7 +527,9 @@ Your profile
 
       <div
         className={`${
-          hasRail ? "grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]" : "flex flex-col"
+          hasRail
+            ? "grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]"
+            : "flex flex-col"
         }`}
       >
         <div className="min-w-0">
@@ -429,18 +545,36 @@ Your profile
               />
             }
           />
+
           {!inRail("matches") ? matchesPanel : null}
-          {!inRail("blog") ? <BlogSection posts={POSTS} notes={NOTES} /> : null}
+
+          {/* Regional Highlights event rail */}
+          <RegionalHighlights />
+
+          {!inRail("blog") ? (
+            <BlogSection posts={POSTS} notes={NOTES} />
+          ) : null}
         </div>
 
         {hasRail ? (
           <aside className="flex min-w-0 flex-col gap-4">
             {inRail("matches") ? matchesPanel : null}
+
             {inRail("saved") ? savedPanel : null}
-            {inRail("recommended") ? recommendedPanel : null}
+
+            {inRail("recommended")
+              ? recommendedPanel
+              : null}
+
             {inRail("profile") ? profilePanel : null}
+
             {inRail("blog") ? (
-              <BlogSection posts={POSTS} notes={NOTES} compact className="mt-0" />
+              <BlogSection
+                posts={POSTS}
+                notes={NOTES}
+                compact
+                className="mt-0"
+              />
             ) : null}
           </aside>
         ) : null}

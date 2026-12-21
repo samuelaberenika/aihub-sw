@@ -131,7 +131,9 @@ export const LogoIcon = () => (
  * sidebar. The wordmark is used as artwork rather than re-set in a font, which the
  * brand sheet is explicit about.
  */
-export const Logo = () => (
+
+    
+export const Logo = ({ onPink = false }: { onPink?: boolean }) => (
   <Link
     href="/dashboard"
     aria-label="AI Hub South West: your overview"
@@ -145,7 +147,7 @@ export const Logo = () => (
         height={36}
         priority
         unoptimized
-        className="h-9 w-auto dark:invert"
+        className={cn("h-9 w-auto", !onPink && "dark:invert")}
       />
     </motion.span>
   </Link>
@@ -176,7 +178,9 @@ export function AppSidebar({
     <Sidebar open={open} setOpen={setOpen}>
       <SidebarBody className="justify-between gap-8">
         <div className="flex flex-1 flex-col overflow-y-auto overflow-x-hidden">
-          <div className="px-1.5">{open ? <Logo /> : <LogoIcon />}</div>
+          <div className="px-1.5">
+            {open ? <Logo onPink /> : <LogoIcon />}
+          </div>
           <nav aria-label="Dashboard sections" className="mt-8">
             <ul className="flex flex-col gap-1">
               {links.map((link) => (

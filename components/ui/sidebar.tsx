@@ -27,8 +27,10 @@ import { Menu, X } from "lucide-react";
  *
  * The rest is deliberate:
  *
- * 1. Theme tokens (`bg-rail`, `text-plum`) rather than neutral greys, so it reads
- *    as the Hub in light and as graphite in dark without a `dark:` class here.
+ * 1. Theme tokens preserve the original collapsed rail.
+ *    The expanded sidebar uses the client's pink palette
+ *    in both light and dark modes, with accessible
+ *    foreground colours.
  * 2. Every link carries its own `aria-label` and the visible label is
  *    `aria-hidden`. Without that, a narrow rail is a column of unlabelled icons to
  *    a screen reader.
@@ -160,6 +162,7 @@ export const DesktopSidebar = ({
         className={cn(
           "absolute inset-y-0 left-0 z-30 flex flex-col overflow-hidden border-r border-plum/15 bg-rail px-3 py-5",
           animate ? SLIDE : "transition-none",
+          open && "sidebar-open-theme",
           open ? "shadow-[0_20px_60px_-15px_rgba(0,0,0,0.35)]" : "shadow-none",
           className,
         )}
@@ -228,6 +231,7 @@ export const MobileSidebar = ({
             transition={{ duration: reduceMotion ? 0 : 0.34, ease: [0.32, 0.72, 0, 1] }}
             className={cn(
               "fixed inset-0 z-[100] flex h-full w-full flex-col justify-between bg-rail p-8",
+              "sidebar-open-theme",
               className,
             )}
           >
